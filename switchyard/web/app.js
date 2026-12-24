@@ -1,8 +1,9 @@
 "use strict";
 const $=id=>document.getElementById(id), arms=["left","right","hold"];
-const ink={left:"#e6f8a7",right:"#ff9d6c",hold:"#eabaf7"}, dash={left:"",right:"7 5",hold:"2 5"};
+const ink={left:"#70d3b6",right:"#ffac90",hold:"#ffdf7f"},
+ rails={left:"#10654f",right:"#9b351e",hold:"#775000"}, dash={left:"",right:"7 5",hold:"2 5"};
 let current, timepoints=[], index=0, timer=null, page=0, selected=null, imported=false;
-let timeMap=null, mediaUrl=null;
+let timeMap=null, mediaUrl=null, bounds=null;
 const mono=/^[0-9a-f]{64}$/, maxBytes=16*1024*1024;
 const whole=n=>Number.isSafeInteger(n)&&n>=0, finite=n=>typeof n==="number"&&Number.isFinite(n);
 function el(name,text,cl){const x=document.createElement(name); if(text!==undefined)x.textContent=text; if(cl)x.className=cl; return x;}
@@ -43,6 +44,12 @@ function load(d){
  current=verifyStructure(d); timeMap=null; stop(); index=0;page=0;selected=null;
  const r=d.replay;
  timepoints=[...new Set(arms.flatMap(a=>r.traces[a].frames.map(f=>f.tick)))].sort((a,b)=>a-b);
+ if(r.evidence==="synthetic"&&!imported)index=timepoints.length-1;
+ bounds={minx:Infinity,maxx:-Infinity,minz:Infinity,maxz:-Infinity};
+ for(const arm of arms)for(const {x,z} of r.traces[arm].frames){
+  bounds.minx=Math.min(bounds.minx,x);bounds.maxx=Math.max(bounds.maxx,x);
+  bounds.minz=Math.min(bounds.minz,z);bounds.maxz=Math.max(bounds.maxz,z);
+ }
  $("scenario").textContent=r.scenario;
  $("evidence-tag").textContent=r.evidence==="synthetic"?"SYNTHETIC DEMO":r.evidence==="simulator-scripted"?"SCRIPTED SIMULATION":"POLICY SIMULATION";
  $("scrub").max=String(timepoints.length-1);$("scrub").value="0";
@@ -66,8 +73,7 @@ function renderMotion(){
  $("tick-label").textContent="T+"+String(now).padStart(2,"0");
  $("prev").disabled=index===0; $("next").disabled=index===timepoints.length-1;
  const visible=new Set([...document.querySelectorAll("input[data-arm]:checked")].map(x=>x.dataset.arm));
- let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity;
- for(const name of arms)for(const f of r.traces[name].frames){minx=Math.min(minx,f.x);maxx=Math.max(maxx,f.x);minz=Math.min(minz,f.z);maxz=Math.max(maxz,f.z);}
+ const {minx,maxx,minz,maxz}=bounds;
  const scale=Math.min((width-130)/Math.max(1,maxx-minx),220/Math.max(1,maxz-minz));
  const pt=f=>[width/2+(f.x-(minx+maxx)/2)*scale,166+(f.z-(minz+maxz)/2)*scale];
  const path=seq=>seq.map((f,i)=>(i?"L":"M")+pt(f).map(x=>x.toFixed(2)).join(",")).join(" ");
@@ -91,6 +97,32 @@ function renderMotion(){
  }
  group.append(...markers);
  group.append(svg("text",{x:24,y:305,fill:"#9db3c0","font-size":10,"font-family":"monospace"},"XZ  /  POSITION IN METERS"));
+ const railLong=534/Math.max(.01,maxz-minz), railWide=64/Math.max(.01,maxx-minx);
+ for(const arm of arms){
+  const plot=$("trace-"+arm), trace=r.traces[arm].frames, at=lastAt(trace,now), c=rails[arm];
+  // Fixed axis scales shared across all tracks; horizontal and lateral axes use different scales.
+  const pathPoint=f=>[340-(f.z-(minz+maxz)/2)*railLong,60+(f.x-(minx+maxx)/2)*railWide];
+  const filmPath=seq=>seq.map((f,i)=>(i?"L":"M")+pathPoint(f).map(x=>x.toFixed(2)).join(",")).join(" ");
+  const [x,y]=pathPoint(trace[at]), [sx,sy]=pathPoint(trace[0]);
+  const [fx,fy]=pathPoint(fork||trace[0]);
+  const result=r.traces[arm];
+  $("trace-"+arm+"-note").textContent=arm==="hold"?"Control":result.completed?(result.post_contacts?"Contact":"Goal reached"):"No goal";
+  const lines=[28,60,92].map(n=>"M16 "+n+"H664").join(" ");
+  plot.replaceChildren(
+   svg("path",{d:lines,stroke:"#6e6457","stroke-opacity":.25,fill:"none"}),
+   svg("path",{d:"M"+sx+" 10V110",stroke:"#827364","stroke-opacity":.5,fill:"none"}),
+   svg("path",{d:"M"+fx+" 10V110",stroke:"#827364","stroke-opacity":.56,fill:"none","stroke-dasharray":"3 5"}),
+   svg("circle",{cx:sx,cy:sy,r:5,stroke:c,fill:"#fffcf0","stroke-width":2}),
+   ...(visible.has(arm)?[
+     svg("path",{d:filmPath(trace),fill:"none",stroke:c,"stroke-opacity":.35,"stroke-width":4,"stroke-dasharray":"3 6","vector-effect":"non-scaling-stroke"}),
+     svg("path",{d:filmPath(trace.slice(0,at+1)),fill:"none",stroke:c,"stroke-width":3.5,"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":dash[arm],"vector-effect":"non-scaling-stroke"}),
+     svg("circle",{cx:x,cy:y,r:10,fill:"#fff8e7",stroke:c,"stroke-width":4}),
+     svg("circle",{cx:x,cy:y,r:3,fill:c})
+   ]:[
+     svg("text",{x:16,y:25,fill:c,"font-family":"monospace","font-size":17}, "PATH HIDDEN")
+   ])
+  );
+ }
  const cards=[], descriptions=[];
  for(const arm of arms){
    const v=r.traces[arm], f=v.frames[lastAt(v.frames,now)];
@@ -160,7 +192,7 @@ function renderProvenance(){
  const r=current.replay,a=current.atlas;
  const pairs=[["Evidence class",r.evidence],["Replay source SHA-256",r.source],
  ["Initial state SHA-256",r.initial_state],["Observation match",imported?"Imported bundle; rerun CLI verification against the original receipt.":"CLI matched declared pre-fork ticks, positions, view fingerprints, actions and contact counts."],
- ["Held-out set",r.scores.length?"Each displayed row used matching declared set hashes and denominators.":"No held-out score rows supplied."],
+ ["Held-out set",r.scores.length?"Each score names the same test set and case count for both runs.":"No held-out score rows supplied."],
  ["Baseline checkpoint",a?.baseline_checkpoint??"Not supplied"],["Candidate checkpoint",a?.candidate_checkpoint??"Not supplied"],
  ["Trust boundary","The tool validates receipt consistency. It does not authenticate the engine or prove that checkpoint edits caused behavior."]];
  $("provenance").replaceChildren(...pairs.flatMap(([k,v])=>[el("dt",k),el("dd",v,k.includes("SHA-256")||k.includes("checkpoint")?"fingerprint":undefined)]));
@@ -267,3 +299,12 @@ $("timing-file").addEventListener("change",async()=>{
  finally{$("timing-file").value="";}
 });
 try{load(JSON.parse($("bundle-data").textContent));showSection();}catch(err){alertStatus("Report could not be loaded: "+err.message);}
+
+for(const [id,which] of [["jump-start","start"],["jump-fork","fork"],["jump-result","end"]]) {
+ $(id).addEventListener("click",()=>{
+  if(!current)return; stop();
+  index=which==="start"?0:which==="end"?timepoints.length-1:timepoints.indexOf(current.replay.branch_tick);
+  if(index<0)index=0;
+  renderMotion();
+ });
+}

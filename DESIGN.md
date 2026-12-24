@@ -1,3 +1,5 @@
-# Switchyard signal plate
+# Switchyard Routing Desk
 
-Switchyard should look like a field report with a working instrument inside it. Warm paper, editorial type, and an ink-green form make room for the evidence; the opening plate uses an illustrated, labeled split diagram. The live replay uses an ink-green plotting surface, with lime solid, copper dashed and orchid dotted branches. It is distinct from the reference illustration. Paper remains the default reading surface for evidence and controls; the plot uses an explicit dark contrast palette. Use the saturated colors only for a wayfinding or plot role. Preserve text labels and the keyboard path throughout.
+Switchyard compares three paths recorded from one starting state. The interface borrows from a rail dispatch desk: an oxidized-red heading, a cream chart surface, and three long, aligned route strips. Ink-green solid traces mean left; baked-orange dashes mean right; ochre dots mean hold. Color never replaces a visible name, outcome, or line pattern.
+
+Each track uses the same world-to-screen transform. The longitudinal and lateral axes use independent scales for legibility. The optional top-down overlay preserves a uniform metric scale. Numbers and exact state values remain available in the outcome and frame panels. Keep synthetic examples labeled, preserve transport controls for keyboard and touch, and keep private experiment media out of the public demo.

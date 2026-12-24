@@ -6,79 +6,68 @@
 <meta name="color-scheme" content="light"><title>Switchyard · Replay &amp; Weight Atlas</title>
 <style>/* SWITCHYARD_STYLES */</style>
 </head>
-<body>
+<body class="routing-desk">
 <a class="skip" href="#main">Skip to experiment</a>
 <header class="mast"><div class="shell mast-inner">
-<a href="#main" class="brand" aria-label="Switchyard home"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="currentColor"/><path d="M10 29h8V11h12M18 20h7l5 5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="29" r="2" fill="currentColor"/><circle cx="30" cy="11" r="2" fill="currentColor"/><circle cx="30" cy="25" r="2" fill="currentColor"/></svg><span>Switchyard<span class="brand-sub">RESEARCH WORKBENCH</span></span></a>
+<a href="#main" class="brand" aria-label="Switchyard home"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="currentColor"/><path d="M10 29h8V11h12M18 20h7l5 5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="29" r="2" fill="currentColor"/><circle cx="30" cy="11" r="2" fill="currentColor"/><circle cx="30" cy="25" r="2" fill="currentColor"/></svg><span>Switchyard</span></a>
 <nav aria-label="Workbench"><a href="#replay" data-view="replay" aria-current="page"><span aria-hidden="true">01</span> Replay</a><a href="#atlas" data-view="atlas"><span aria-hidden="true">02</span> Weight Atlas</a><a href="#evidence" data-view="evidence"><span aria-hidden="true">03</span> Evidence</a></nav>
 <div class="import"><button id="import-btn" type="button" class="button">Import bundle <span aria-hidden="true">＋</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main class="shell" id="main">
 <section class="topline" aria-labelledby="scenario">
-<div class="lead"><div class="plate-kicker"><span>FIELD REPORT</span><span id="evidence-tag" class="tag">Loading</span></div>
-<h1 id="scenario">Switchyard</h1><p class="subline">One starting point. See where the choices lead, then check what the training changed.</p>
-<a class="lead-action" href="#replay-title">Open the replay <span aria-hidden="true">↓</span></a></div>
-<div class="signal-plate" aria-hidden="true">
-<svg viewBox="0 0 600 336" preserveAspectRatio="xMidYMid slice">
-<defs><pattern id="plate-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 H 0 V 28" fill="none" stroke="#315347" stroke-width="1"/></pattern></defs>
-<path fill="url(#plate-grid)" d="M0 0H600V336H0z"/>
-<g fill="none" stroke-width="1.5" stroke="#719287">
-<path d="M20 58h22M31 47v22M560 282h22M571 271v22"/>
-<circle cx="301" cy="164" r="84"/><circle cx="301" cy="164" r="102" stroke-dasharray="2 7"/>
-<path d="M92 164H530M301 51V282" stroke-dasharray="2 6"/></g>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="M-10 235h160q34 0 58-24l46-46q21-21 50-21h306" stroke="#14372c" stroke-width="42"/>
-<path d="M-10 235h160q34 0 58-24l46-46q21-21 50-21h306" stroke="#e8b6fa" stroke-width="6"/>
-<path d="M-10 235h160q34 0 58-24l46-46q21-21 50-21h22q29 0 49-21l40-40q22-22 52-22h140" stroke="#e4fa9a" stroke-width="5"/>
-<path d="M-10 235h160q34 0 58-24l46-46q21-21 50-21h38q23 0 41 18l46 46q24 24 54 24h124" stroke="#ff9d6c" stroke-width="5" stroke-dasharray="3 10"/>
-</g>
-<circle cx="342" cy="144" r="12" fill="#183e32" stroke="#f3f0de" stroke-width="2"/><circle cx="342" cy="144" r="4" fill="#f3f0de"/>
-<g font-family="monospace" font-size="11" letter-spacing="2" fill="#d4e3bf"><text x="58" y="60">FIG. 01</text><text x="58" y="283">SHARED START</text><text x="390" y="283">SEPARATE PATHS</text></g>
-</svg><span class="plate-caption">Concept diagram · not a recorded route</span></div>
+<div class="lead">
+<h1 id="scenario">Switchyard</h1><p class="subline">Compare three decisions made from the same starting point.</p></div>
+
 </section>
 <p id="app-status" class="notice" role="status" hidden></p>
-<div id="summary" class="summary" aria-label="Experiment summary"></div>
-<section class="readout" aria-labelledby="readout-title">
-<div class="readout-head"><h2 id="readout-title">The run at a glance</h2><a class="inline-link" href="#evidence">Check the evidence <span aria-hidden="true">↗</span></a></div>
-<div id="outlook" class="outlook"></div>
-</section>
-<details class="guide"><summary>First time? Start here</summary>
-<ol><li>Play the replay or step to the point where the paths split.</li><li>Open Weight Atlas to compare the checkpoints and scores.</li><li>Use Evidence to check what we matched and what we still don’t know.</li></ol></details>
-<section id="replay" class="section" aria-labelledby="replay-title">
-<div class="section-heading"><div><p class="workspace-index">01 / THE RECORDING</p><h2 id="replay-title">Branch replay</h2><p>Compare recorded paths from a shared starting state.</p></div><span class="section-n" aria-hidden="true">01 / REPLAY</span></div>
+<section id="replay" class="section film" aria-labelledby="replay-title">
+<div class="section-heading"><div><h2 id="replay-title">Where the paths split</h2></div><span id="evidence-tag" class="tag">Loading</span></div>
 <div class="replay-grid">
 <article class="panel route-panel" aria-labelledby="route-title">
-<div class="panel-head"><div><span class="small">SYNCHRONIZED VIEW</span><h3 id="route-title">Trajectory schematic</h3></div><output id="tick-label" class="tick">T+00</output></div>
+<div class="panel-head"><div><h3 id="route-title">Route comparison</h3></div><output id="tick-label" class="tick">T+00</output></div>
+<div class="track-axis" aria-hidden="true"><span>Longitudinal position</span><span>Toward goal →</span></div><div class="spectra" aria-label="Separate replay tracks">
+<figure><figcaption><b>A</b><span class="track-name">Left</span> <span id="trace-left-note"></span></figcaption><svg id="trace-left" viewBox="0 0 680 120" preserveAspectRatio="none" aria-hidden="true"></svg></figure>
+<figure><figcaption><b>B</b><span class="track-name">Right</span> <span id="trace-right-note"></span></figcaption><svg id="trace-right" viewBox="0 0 680 120" preserveAspectRatio="none" aria-hidden="true"></svg></figure>
+<figure><figcaption><b>C</b><span class="track-name">Hold</span> <span id="trace-hold-note"></span></figcaption><svg id="trace-hold" viewBox="0 0 680 120" preserveAspectRatio="none" aria-hidden="true"></svg></figure></div>
+<details class="overlay-toggle"><summary>Overlay all paths on one map</summary>
 <svg id="route" viewBox="0 0 760 340" role="img" aria-label="Observed top-down replay traces. Open Inspect recorded frames for the exact values.">
-<defs><pattern id="gridMinor" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#254739" stroke-width="1"/></pattern><pattern id="grid" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="url(#gridMinor)"/><path d="M120 0L0 0 0 120" fill="none" stroke="#375e4e" stroke-width="1"/></pattern></defs>
-<rect id="plot-bg" x="10" y="5" width="740" height="320" rx="12" fill="url(#grid)" stroke="#54816d"/>
-<g id="drawing"></g></svg>
-<div class="legend" aria-label="Route visibility">
+<defs><pattern id="gridMinor" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#242546" stroke-width="1"/></pattern><pattern id="grid" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="url(#gridMinor)"/><path d="M120 0L0 0 0 120" fill="none" stroke="#3a3a67" stroke-width="1"/></pattern></defs>
+<rect id="plot-bg" x="10" y="5" width="740" height="320" rx="12" fill="url(#grid)" stroke="#565b8a"/>
+<g id="drawing"></g></svg></details>
+<div class="tape" aria-label="Replay timeline"><button id="jump-start" type="button">Start</button><button id="jump-fork" type="button">Decision point</button><button id="jump-result" type="button">Last frame</button></div><div class="legend" aria-label="Route visibility"><span class="legend-label">Show</span>
 <label><input type="checkbox" data-arm="left" checked><span class="swatch left"></span>Left</label>
 <label><input type="checkbox" data-arm="right" checked><span class="swatch right"></span>Right</label>
 <label><input type="checkbox" data-arm="hold" checked><span class="swatch hold"></span>Hold</label></div>
 <div class="transport"><button id="play" type="button" class="button primary">Play</button><button id="prev" type="button" class="button icon" aria-label="Previous recorded tick">‹</button><button id="next" type="button" class="button icon" aria-label="Next recorded tick">›</button><label class="sr" for="scrub">Recorded tick</label><input id="scrub" type="range" min="0" max="0" value="0"><label class="sr" for="speed">Playback speed</label><select id="speed"><option value="1">1×</option><option value="2">2×</option><option value=".5">0.5×</option></select></div>
-<p class="foot">This is a schematic of recorded positions, not game footage. Between samples the last observation stays on screen.</p>
-<details class="raw"><summary>Review video evidence</summary>
+<p class="foot">These are measured positions, not video. All three tracks use the same scale on each axis.</p>
+<details class="raw"><summary>Match a video clip to this replay</summary>
 <p>Choose a local clip and a timing map. Exact matches jump to that part of the clip; missing times stay unlinked.</p>
 <div class="media-fields"><label>Video file <input id="video-file" type="file" accept="video/mp4,video/webm"></label>
 <label>Timing map <input id="timing-file" type="file" accept=".json,application/json"></label></div>
 <p id="video-status" role="status">No clip or timing map selected.</p>
 <video id="evidence-video" controls playsinline preload="metadata" hidden></video></details>
 </article>
-<aside class="panel arms-panel" aria-labelledby="arm-title"><div class="panel-head"><div><span class="small">MATCHED FORK</span><h3 id="arm-title">What happened</h3></div></div><div id="arms"></div><details class="raw"><summary>Inspect recorded frames</summary><div id="frame-data"></div></details></aside>
+<aside class="panel arms-panel" aria-labelledby="arm-title"><div class="panel-head"><div><h3 id="arm-title">What happened</h3></div></div><div id="arms"></div><details class="raw"><summary>Inspect recorded frames</summary><div id="frame-data"></div></details></aside>
 </div>
 </section>
+<div class="findings"><div id="summary" class="summary" aria-label="Experiment summary"></div>
+<section class="readout" aria-labelledby="readout-title">
+<div class="readout-head"><h2 id="readout-title">The run at a glance</h2><a class="inline-link" href="#evidence">Check the evidence <span aria-hidden="true">↗</span></a></div>
+<div id="outlook" class="outlook"></div>
+</section>
+<details class="guide"><summary>First time? Start here</summary>
+<ol><li>Play the replay or step to the point where the paths split.</li><li>Open Weight Atlas to compare the checkpoints and scores.</li><li>Use Evidence to check what we matched and what we still don’t know.</li></ol></details>
+</div>
 <section class="section" id="atlas" aria-labelledby="atlas-title">
-<div class="section-heading"><div><p class="workspace-index">02 / CHANGES IN THE MODEL</p><h2 id="atlas-title">Weight Atlas</h2><p>Inspect changes without modifying a checkpoint.</p></div><span class="section-n" aria-hidden="true">02 / ATLAS</span></div>
-<div class="atlas-grid"><article class="panel atlas-panel"><div class="panel-head"><div><span class="small">TENSOR COMPARISON</span><h3>Checkpoint delta</h3></div><span id="atlas-count" class="tick">0 tensors</span></div>
+<div class="section-heading"><div><h2 id="atlas-title">Weight Atlas</h2><p>Inspect changes without modifying a checkpoint.</p></div></div>
+<div class="atlas-grid"><article class="panel atlas-panel"><div class="panel-head"><div><h3>Checkpoint delta</h3></div><span id="atlas-count" class="tick">0 tensors</span></div>
 <div class="filters"><label><span class="sr">Filter tensors by name</span><input id="filter" type="search" placeholder="Filter tensor names"></label><label><span class="sr">Sort tensor rows</span><select id="sort"><option value="delta">Largest relative change</option><option value="name">Name</option><option value="cosine">Lowest cosine</option></select></label><label class="checked"><input id="only-changed" type="checkbox">Changed only</label></div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Checkpoint tensor comparison"><table><thead><tr><th scope="col">Tensor</th><th scope="col"><abbr title="L2 distance relative to the baseline tensor norm">Relative change</abbr></th><th scope="col"><abbr title="Cosine similarity: 1 means the same direction">Similarity</abbr></th><th scope="col">Status</th></tr></thead><tbody id="tensors"></tbody></table></div>
 <div class="pages"><button class="button" id="page-prev" type="button">Previous</button><span id="page-label"></span><button class="button" id="page-next" type="button">Next</button></div>
 <div id="tensor-detail" class="tensor-detail" aria-live="polite"></div></article>
 <aside class="panel score-panel"><div class="panel-head"><div><span class="small">PAIRED HELD-OUT SCORES</span><h3>What changed in behavior</h3></div></div><div id="scores"></div><p class="foot">A weight change and a score change can coincide. A controlled edit is needed to attribute cause.</p></aside></div>
 </section>
-<section id="evidence" class="section" aria-labelledby="evidence-title"><div class="section-heading"><div><p class="workspace-index">03 / WHAT WE CAN PROVE</p><h2 id="evidence-title">Evidence ledger</h2><p>Check what this report can and cannot establish.</p></div><span class="section-n" aria-hidden="true">03 / PROVENANCE</span></div><article class="panel"><dl id="provenance" class="provenance"></dl></article></section>
+<section id="evidence" class="section" aria-labelledby="evidence-title"><div class="section-heading"><div><h2 id="evidence-title">Evidence ledger</h2><p>Check what this report can and cannot establish.</p></div></div><article class="panel"><dl id="provenance" class="provenance"></dl></article></section>
 <footer>SWITCHYARD <span>Local report · No account or network needed</span></footer>
 </main>
 <script id="bundle-data" type="application/json">/* SWITCHYARD_DATA */</script>
