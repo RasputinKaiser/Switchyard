@@ -1,0 +1,175 @@
+"use strict";
+const $=id=>document.getElementById(id), arms=["left","right","hold"];
+const ink={left:"#98ecc6",right:"#f0bc78",hold:"#a1b6cd"}, dash={left:"",right:"7 5",hold:"2 5"};
+let current, timepoints=[], index=0, timer=null, page=0, selected=null, imported=false;
+const mono=/^[0-9a-f]{64}$/, maxBytes=16*1024*1024;
+const whole=n=>Number.isSafeInteger(n)&&n>=0, finite=n=>typeof n==="number"&&Number.isFinite(n);
+function el(name,text,cl){const x=document.createElement(name); if(text!==undefined)x.textContent=text; if(cl)x.className=cl; return x;}
+function svg(name,attrs,label){const x=document.createElementNS("http://www.w3.org/2000/svg",name); for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v)); if(label)x.textContent=label; return x;}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function exactId(x){return typeof x==="string"&&mono.test(x);}
+function verifyStructure(d){
+ if(!d||d.schema!=="switchyard.bundle/v1"||d.replay?.schema!=="switchyard.audit/v1")throw Error("Choose a report bundle exported by the Switchyard CLI.");
+ const r=d.replay;
+ if(typeof r.scenario!=="string"||!exactId(r.source)||!exactId(r.initial_state)||!whole(r.branch_tick)||
+ !["synthetic","simulator-scripted","simulator-policy"].includes(r.evidence)||!Array.isArray(r.scores)||r.scores.length>50||
+ !Array.isArray(r.successful_branches)||!whole(r.prefix_frames))throw Error("The replay bundle is incomplete.");
+ for(const arm of arms){
+   const t=r.traces?.[arm];
+   if(!t||!whole(t.post_contacts)||typeof t.completed!=="boolean"||!Array.isArray(t.frames)||t.frames.length<3||t.frames.length>10000)throw Error("An arm trace is missing.");
+   let last=-1;
+   for(const f of t.frames){
+    if(!whole(f.tick)||f.tick<=last||!finite(f.x)||!finite(f.z)||Math.abs(f.x)>1e6||Math.abs(f.z)>1e6||
+       !whole(f.contacts)||typeof f.action!=="string"||!exactId(f.view))throw Error("The replay trace contains invalid fields.");
+    last=f.tick;
+   }
+ }
+ for(const s of r.scores)if(typeof s.name!=="string"||!whole(s.baseline)||!whole(s.candidate)||!whole(s.total)||
+   !s.total||s.baseline>s.total||s.candidate>s.total||!exactId(s.split)||!exactId(s.baseline_checkpoint)||!exactId(s.candidate_checkpoint))
+   throw Error("The score ledger contains invalid fields.");
+ if(d.atlas!==null){
+  const a=d.atlas;
+  if(a?.schema!=="switchyard.atlas/v1"||!exactId(a.baseline_checkpoint)||!exactId(a.candidate_checkpoint)||
+     !Array.isArray(a.tensors)||a.tensors.length>100000)throw Error("The checkpoint table is invalid.");
+  for(const t of a.tensors)if(typeof t.name!=="string"||typeof t.status!=="string")throw Error("A tensor row is invalid.");
+ }
+ return d;
+}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textContent="Play";$("play").setAttribute("aria-pressed","false");}
+function alertStatus(message){$("app-status").hidden=!message;$("app-status").textContent=message||"";}
+function metric(a,b){const m=el("div",undefined,"metric");m.append(el("span",a),el("strong",b));return m;}
+function load(d){
+ current=verifyStructure(d); stop(); index=0;page=0;selected=null;
+ const r=d.replay;
+ timepoints=[...new Set(arms.flatMap(a=>r.traces[a].frames.map(f=>f.tick)))].sort((a,b)=>a-b);
+ $("scenario").textContent=r.scenario;
+ $("evidence-tag").textContent=r.evidence==="synthetic"?"SYNTHETIC DEMO":r.evidence==="simulator-scripted"?"SCRIPTED SIMULATION":"POLICY SIMULATION";
+ $("scrub").max=String(timepoints.length-1);$("scrub").value="0";
+ $("summary").replaceChildren(metric("Replay arms","3 / 3"),metric("Shared start frames",r.prefix_frames),metric("Reached goal without new contact",r.successful_branches.length+" / 2"),metric("Compared tensors",d.atlas?.tensors.length??"Not loaded"));
+ $("filter").value="";$("only-changed").checked=false;$("sort").value="delta";
+ renderMotion();renderAtlas();renderScoring();renderProvenance();
+}
+function lastAt(trace,tick){
+ let lo=0,hi=trace.length;
+ while(lo<hi){const mid=(lo+hi)>>>1;if(trace[mid].tick<=tick)lo=mid+1;else hi=mid;}
+ return Math.max(0,lo-1);
+}
+function renderMotion(){
+ const r=current.replay, now=timepoints[index], group=$("drawing");
+ $("scrub").value=String(index);$("scrub").setAttribute("aria-valuetext","Tick "+now);
+ $("tick-label").textContent="T+"+String(now).padStart(2,"0");
+ $("prev").disabled=index===0; $("next").disabled=index===timepoints.length-1;
+ const visible=new Set([...document.querySelectorAll("input[data-arm]:checked")].map(x=>x.dataset.arm));
+ let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity;
+ for(const name of arms)for(const f of r.traces[name].frames){minx=Math.min(minx,f.x);maxx=Math.max(maxx,f.x);minz=Math.min(minz,f.z);maxz=Math.max(maxz,f.z);}
+ const scale=Math.min(530/Math.max(1,maxx-minx),220/Math.max(1,maxz-minz));
+ const pt=f=>[380+(f.x-(minx+maxx)/2)*scale,166+(f.z-(minz+maxz)/2)*scale];
+ const path=seq=>seq.map((f,i)=>(i?"L":"M")+pt(f).map(x=>x.toFixed(2)).join(",")).join(" ");
+ group.replaceChildren();
+ const start=r.traces.left.frames[0], fork=r.traces.left.frames.find(x=>x.tick===r.branch_tick);
+ for(const [f,label] of [[start,"START"],[fork,"SHARED FORK"]]){
+   if(!f)continue;const [x,y]=pt(f);
+   group.append(svg("circle",{cx:x,cy:y,r:15,fill:"none",stroke:"#edf3eb","stroke-opacity":.4}),
+    svg("text",{x:x+18,y:y+4,fill:"#c1d4dc","font-size":11,"font-family":"monospace"},label));
+ }
+ for(const arm of ["hold","right","left"]){
+   if(!visible.has(arm))continue;
+   const frames=r.traces[arm].frames, at=lastAt(frames,now), active=frames[at],[x,y]=pt(active);
+   group.append(svg("path",{d:path(frames),fill:"none",stroke:ink[arm],"stroke-width":2,
+      "stroke-opacity":.25,"stroke-dasharray":dash[arm]}),
+     svg("path",{d:path(frames.slice(0,at+1)),fill:"none",stroke:ink[arm],"stroke-width":4,
+      "stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":dash[arm]}),
+     svg("circle",{cx:x,cy:y,r:7,fill:ink[arm],stroke:"#0b1219","stroke-width":2}));
+ }
+ group.append(svg("text",{x:24,y:305,fill:"#9db3c0","font-size":10,"font-family":"monospace"},"XZ  /  POSITION IN METERS"));
+ const cards=[], descriptions=[];
+ for(const arm of arms){
+   const v=r.traces[arm], f=v.frames[lastAt(v.frames,now)];
+   const card=el("div",undefined,"arm");card.style.setProperty("--accent",ink[arm]);
+   const top=el("div",undefined,"arm-title");
+   const state=arm==="hold"?"Stayed put":v.completed&&v.post_contacts===0?"Goal reached":v.completed?"Reached goal with contact":"Did not reach goal";
+   top.append(el("strong",cap(arm)),el("small",state));
+   card.append(top,el("p",v.post_contacts+" post-fork contact ticks"),el("p","At T+"+f.tick+": "+f.action+" · "+f.x.toFixed(2)+", "+f.z.toFixed(2)+" m"));
+   cards.push(card);descriptions.push(el("li",cap(arm)+": last archived tick "+f.tick+", "+f.action+", observation "+f.view.slice(0,14)+"…"));
+ }
+ $("arms").replaceChildren(...cards);
+ const list=el("ul");list.append(...descriptions);$("frame-data").replaceChildren(list);
+}
+function pretty(x){return finite(x)?x.toLocaleString("en-US",{maximumSignificantDigits:4}):"—";}
+function renderAtlas(){
+ const a=current.atlas, q=$("filter").value.trim().toLowerCase(), order=$("sort").value, changed=$("only-changed").checked;
+ const rows=(a?.tensors??[]).filter(t=>t.name.toLowerCase().includes(q)&&(!changed||t.status==="changed"));
+ rows.sort((x,y)=>order==="name"?x.name.localeCompare(y.name):order==="cosine"?
+     ((finite(x.cosine)?x.cosine:2)-(finite(y.cosine)?y.cosine:2)||x.name.localeCompare(y.name)):
+     ((finite(y.relative_l2)?y.relative_l2:-1)-(finite(x.relative_l2)?x.relative_l2:-1)||x.name.localeCompare(y.name)));
+ const per=30, count=Math.ceil(rows.length/per);page=Math.min(page,Math.max(0,count-1));
+ $("atlas-count").textContent=rows.length+" / "+(a?.tensors.length??0)+" tensors";
+ $("page-label").textContent=count?"Page "+(page+1)+" of "+count:"No pages";
+ $("page-prev").disabled=page===0;$("page-next").disabled=page+1>=count;
+ const v=rows.slice(page*per,page*per+per), top=v.reduce((m,t)=>Math.max(m,finite(t.relative_l2)?t.relative_l2:0),0)||1;
+ const lines=v.map(t=>{
+   const tr=el("tr");if(t.name===selected)tr.className="selected";
+   const name=el("td"), btn=el("button",t.name,"tensor-button");btn.type="button";
+   btn.setAttribute("aria-pressed",String(t.name===selected));
+   btn.addEventListener("click",()=>{selected=t.name;for(const b of $("tensors").querySelectorAll("button")){const is=b===btn;b.setAttribute("aria-pressed",String(is));b.closest("tr").classList.toggle("selected",is);}tensorDetail(t);});
+   name.append(btn);
+   const delta=el("td",finite(t.relative_l2)?pretty(t.relative_l2*100)+"%":"—");
+   if(finite(t.relative_l2)){const bar=el("span",undefined,"bar"), fill=el("span");bar.setAttribute("aria-hidden","true");fill.style.width=(100*Math.max(0,Math.min(1,t.relative_l2/top)))+"%";bar.append(fill);delta.append(bar);}
+   tr.append(name,delta,el("td",pretty(t.cosine)),el("td",t.status));return tr;
+ });
+ if(!lines.length){const line=el("tr"),td=el("td",a?"No tensors match these filters.":"No checkpoint comparison was supplied.");td.colSpan=4;line.append(td);lines.push(line);}
+ $("tensors").replaceChildren(...lines);tensorDetail(rows.find(t=>t.name===selected));
+}
+function tensorDetail(t){
+ const p=$("tensor-detail");
+ if(!t){p.textContent="Select a tensor to inspect its shape, dtype and absolute delta.";return;}
+ p.replaceChildren(el("strong",t.name),el("span"," · Shape ["+(Array.isArray(t.shape)?t.shape.join(", "):"not available")+"] · "+
+  (t.baseline_dtype??"—")+" → "+(t.candidate_dtype??"—")+" · "+pretty(t.changed)+" / "+pretty(t.parameters)+
+  " changed · L2 "+pretty(t.l2)+" · max |Δ| "+pretty(t.max_abs_delta)));
+}
+function renderScoring(){
+ const a=current.atlas, rows=current.replay.scores.map(s=>{
+   const d=100*(s.candidate-s.baseline)/s.total;
+   const link=a&&s.baseline_checkpoint===a.baseline_checkpoint&&s.candidate_checkpoint===a.candidate_checkpoint;
+   const row=el("div",undefined,"score");
+   row.append(el("strong",s.name),el("p",s.baseline+" → "+s.candidate+" / "+s.total),
+    el("strong",(d>=0?"+":"")+d.toFixed(2)+" percentage points",d>=0?"delta-plus":"delta-minus"),
+    el("p",link?"Checkpoint hashes match the atlas.":"Not joined to these checkpoint bytes."));
+   return row;
+ });
+ $("scores").replaceChildren(...(rows.length?rows:[el("p","No matched score rows.","foot")]));
+}
+function renderProvenance(){
+ const r=current.replay,a=current.atlas;
+ const pairs=[["Evidence class",r.evidence],["Replay source SHA-256",r.source],
+ ["Initial state SHA-256",r.initial_state],["Observation match",imported?"Imported bundle; rerun CLI verification against the original receipt.":"CLI matched declared pre-fork ticks, positions, view fingerprints, actions and contact counts."],
+ ["Held-out set",r.scores.length?"Each displayed row used matching declared set hashes and denominators.":"No held-out score rows supplied."],
+ ["Baseline checkpoint",a?.baseline_checkpoint??"Not supplied"],["Candidate checkpoint",a?.candidate_checkpoint??"Not supplied"],
+ ["Trust boundary","The tool validates receipt consistency. It does not authenticate the engine or prove that checkpoint edits caused behavior."]];
+ $("provenance").replaceChildren(...pairs.flatMap(([k,v])=>[el("dt",k),el("dd",v,k.includes("SHA-256")||k.includes("checkpoint")?"fingerprint":undefined)]));
+}
+function move(n){index=Math.max(0,Math.min(n,timepoints.length-1));renderMotion();}
+function play(){
+ if(timer!==null){stop();return;}
+ if(index>=timepoints.length-1)move(0);
+ $("play").textContent="Pause";$("play").setAttribute("aria-pressed","true");
+ timer=setInterval(()=>{move(index+1);if(index>=timepoints.length-1)stop();},450/Number($("speed").value));
+}
+$("play").addEventListener("click",play);
+$("scrub").addEventListener("input",()=>{stop();move(Number($("scrub").value));});
+$("prev").addEventListener("click",()=>{stop();move(index-1);});
+$("next").addEventListener("click",()=>{stop();move(index+1);});
+$("speed").addEventListener("change",()=>{if(timer!==null){stop();play();}});
+for(const e of document.querySelectorAll("input[data-arm]"))e.addEventListener("change",renderMotion);
+for(const id of ["sort","only-changed","filter"])$(id).addEventListener(id==="filter"?"input":"change",()=>{page=0;renderAtlas();});
+$("page-prev").addEventListener("click",()=>{page--;renderAtlas();});
+$("page-next").addEventListener("click",()=>{page++;renderAtlas();});
+$("import-btn").addEventListener("click",()=>$("import-file").click());
+$("import-file").addEventListener("change",async()=>{
+ const file=$("import-file").files[0];if(!file)return;
+ try{if(file.size>maxBytes)throw Error("A bundle must be at most 16 MiB.");
+ const d=verifyStructure(JSON.parse(await file.text()));imported=true;load(d);
+ alertStatus("Local import loaded. The source receipt should still be checked with the CLI.");
+ }catch(err){alertStatus("Import rejected: "+err.message);}finally{$("import-file").value="";}
+});
+try{load(JSON.parse($("bundle-data").textContent));}catch(err){alertStatus("Report could not be loaded: "+err.message);}

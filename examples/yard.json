@@ -1,0 +1,199 @@
+{
+  "schema": "switchyard.replay/v1",
+  "scenario": "Loading yard / left bypass",
+  "evidence": "synthetic",
+  "initial_state": "24d6a778fb032a44d39b5d6fc58e11d459a424d4fdcd9f07118c3047f9d3e040",
+  "source": "2e90a82e511933a3364aa79a5a636539871fd34182a92f25ffa156364164b330",
+  "branch_tick": 20,
+  "branches": [
+    {
+      "arm": "left",
+      "completed": true,
+      "status": "complete",
+      "frames": [
+        {
+          "tick": 0,
+          "x": 0,
+          "z": 0,
+          "action": "observe",
+          "contacts": 0,
+          "view": "6e143b90cc0ec712aa8431c503b1ee4d34d6e4d224dda795e324a9e6bc467e63"
+        },
+        {
+          "tick": 10,
+          "x": 0,
+          "z": -1,
+          "action": "advance",
+          "contacts": 0,
+          "view": "875bfbae6b442515138f4131e7500632ed4cdea71ddb9ad7976ee1ce1ab5f876"
+        },
+        {
+          "tick": 20,
+          "x": 0,
+          "z": -1,
+          "action": "probe",
+          "contacts": 1,
+          "view": "39634848573ec6221f2e7682aaa66a9703d1845de9bfb8021999bd85d0644892"
+        },
+        {
+          "tick": 30,
+          "x": -1,
+          "z": -1,
+          "action": "left",
+          "contacts": 1,
+          "view": "177c053b669b05b65a49f9954522dd616a889e77c938beecd228b7ee24e9d9bc"
+        },
+        {
+          "tick": 40,
+          "x": -1,
+          "z": -2.8,
+          "action": "advance",
+          "contacts": 1,
+          "view": "0d5783754d2fc1365e299887cb0a87e528571d51dcc92ea72f18fca096653894"
+        },
+        {
+          "tick": 50,
+          "x": 0,
+          "z": -2.8,
+          "action": "recenter",
+          "contacts": 1,
+          "view": "f9e968860151e325c0038335b49c22b9dc53d3b17c38d4bc5cfdc42a6874c9e9"
+        }
+      ]
+    },
+    {
+      "arm": "right",
+      "completed": false,
+      "status": "complete",
+      "frames": [
+        {
+          "tick": 0,
+          "x": 0,
+          "z": 0,
+          "action": "observe",
+          "contacts": 0,
+          "view": "6e143b90cc0ec712aa8431c503b1ee4d34d6e4d224dda795e324a9e6bc467e63"
+        },
+        {
+          "tick": 10,
+          "x": 0,
+          "z": -1,
+          "action": "advance",
+          "contacts": 0,
+          "view": "875bfbae6b442515138f4131e7500632ed4cdea71ddb9ad7976ee1ce1ab5f876"
+        },
+        {
+          "tick": 20,
+          "x": 0,
+          "z": -1,
+          "action": "probe",
+          "contacts": 1,
+          "view": "39634848573ec6221f2e7682aaa66a9703d1845de9bfb8021999bd85d0644892"
+        },
+        {
+          "tick": 30,
+          "x": 1,
+          "z": -1,
+          "action": "right",
+          "contacts": 1,
+          "view": "3bf1b6c8f03085d2cc88b0e85087b328070958257be20112f6a73eb54eacd309"
+        },
+        {
+          "tick": 40,
+          "x": 1,
+          "z": -1.4,
+          "action": "advance",
+          "contacts": 4,
+          "view": "c24a03df05109b81a1823e6426f7bd8d6f757e9cdad2d1df3703214b437baf72"
+        },
+        {
+          "tick": 50,
+          "x": 1,
+          "z": -1.4,
+          "action": "stop",
+          "contacts": 4,
+          "view": "df93e8dbd575197f27a7c2e5248ab488693642a33e043da062c1bf5e3b3a1a05"
+        }
+      ]
+    },
+    {
+      "arm": "hold",
+      "completed": false,
+      "status": "complete",
+      "frames": [
+        {
+          "tick": 0,
+          "x": 0,
+          "z": 0,
+          "action": "observe",
+          "contacts": 0,
+          "view": "6e143b90cc0ec712aa8431c503b1ee4d34d6e4d224dda795e324a9e6bc467e63"
+        },
+        {
+          "tick": 10,
+          "x": 0,
+          "z": -1,
+          "action": "advance",
+          "contacts": 0,
+          "view": "875bfbae6b442515138f4131e7500632ed4cdea71ddb9ad7976ee1ce1ab5f876"
+        },
+        {
+          "tick": 20,
+          "x": 0,
+          "z": -1,
+          "action": "probe",
+          "contacts": 1,
+          "view": "39634848573ec6221f2e7682aaa66a9703d1845de9bfb8021999bd85d0644892"
+        },
+        {
+          "tick": 30,
+          "x": 0,
+          "z": -1,
+          "action": "hold",
+          "contacts": 1,
+          "view": "dfb86ab8ad59180d764ff04acc792c5194155f2001aaa2126fe5b62844bb998e"
+        },
+        {
+          "tick": 50,
+          "x": 0,
+          "z": -1,
+          "action": "hold",
+          "contacts": 1,
+          "view": "885a4e912ced14780e4eff1a6dac5216a1b1e2584f7946a19b674c3726d88598"
+        }
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "name": "New recovery skill",
+      "baseline": {
+        "passed": 9,
+        "total": 24,
+        "split": "e2d2edfcbfaf25346924539d1cabf9261f4aebd3909235be8e2069178ba4747b",
+        "checkpoint": "f4a87589b03f80b57c4491806213b43c8379cb5e5af4905e1f97a4c7dfdcc4f1"
+      },
+      "candidate": {
+        "passed": 15,
+        "total": 24,
+        "split": "e2d2edfcbfaf25346924539d1cabf9261f4aebd3909235be8e2069178ba4747b",
+        "checkpoint": "9d51a3dd2df29f58153e0ab94bd9eb0b69f9a3b8de78d04764e4440f5163634b"
+      }
+    },
+    {
+      "name": "Earlier return skill",
+      "baseline": {
+        "passed": 22,
+        "total": 24,
+        "split": "9982f8e6016f2a61926fe4ded766606bed62b9630b46eac331b2f6c9ff9da4cb",
+        "checkpoint": "f4a87589b03f80b57c4491806213b43c8379cb5e5af4905e1f97a4c7dfdcc4f1"
+      },
+      "candidate": {
+        "passed": 21,
+        "total": 24,
+        "split": "9982f8e6016f2a61926fe4ded766606bed62b9630b46eac331b2f6c9ff9da4cb",
+        "checkpoint": "9d51a3dd2df29f58153e0ab94bd9eb0b69f9a3b8de78d04764e4440f5163634b"
+      }
+    }
+  ]
+}

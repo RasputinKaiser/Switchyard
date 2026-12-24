@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark"><title>Switchyard · Replay &amp; Weight Atlas</title>
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:dark}body{margin:0;background:#0b1219;color:#edf3eb;font:15px/1.55 system-ui,-apple-system,sans-serif}svg{display:block}a{color:inherit;text-decoration:none}a:hover{color:#9bf3cd}button,input,select{font:inherit}button,select,input[type=checkbox],input[type=range]{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #9bf3cd;outline-offset:4px}input{accent-color:#92eac5}::selection{background:#93e9c3;color:#081711}.shell{width:min(1350px,calc(100% - 72px));margin:auto}.mast{border-bottom:1px solid #24323d;background:#0d1720}.mast-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:74px}.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.04em;font-weight:750}.brand svg{width:40px;height:40px;color:#96edc5}.brand-sub,.small,.section-n,.tick{font:600 10px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em;color:#8da5b6}.brand-sub{display:block;letter-spacing:.16em}.mast nav{display:flex;gap:30px;color:#b5c3cc;font-weight:600}.button,select,input[type=search]{padding:8px 12px;border:1px solid #344957;border-radius:8px;color:#ecf1eb;background:#14222d;min-height:39px}.button:hover:not([disabled]){background:#1e3341;border-color:#73baaa}.button[disabled]{opacity:.42;cursor:default}.button span{margin-left:4px}.button.primary{background:#9af0c9;border-color:#9af0c9;color:#11251e;font-weight:760;min-width:70px}.button.primary:hover{background:#bcffe4;color:#11251e}.button.icon{font-size:22px;line-height:1;padding:0 13px}.skip{position:fixed;top:-100px;left:15px;background:#9bf3cd;color:#14211c;padding:9px;z-index:10}.skip:focus{top:8px}.topline,.section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.topline{padding:40px 0 23px}.topline h1{font-size:clamp(35px,4.4vw,62px);line-height:1;letter-spacing:-.063em;margin:0 0 13px;font-weight:730}.topline p,.section-heading p{margin:0;color:#aebfcb}.tag{border:1px solid #635539;border-radius:999px;padding:7px 13px;color:#f9d797;background:#292319;white-space:nowrap;font:600 11px ui-monospace,monospace;letter-spacing:.06em}.notice{border-left:3px solid #f1c078;padding:9px 13px;background:#27251f;color:#f9daa3}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#2d3d49;border:1px solid #2d3d49;border-radius:12px;overflow:hidden}.metric{background:#121e27;padding:15px 18px;min-height:89px}.metric strong{display:block;font-size:25px;letter-spacing:-.04em;line-height:1.25;color:#a3f1d4;margin-top:5px}.metric span{color:#b1c2ce;font-size:12px}.section{margin-top:38px;scroll-margin-top:16px}.section-heading{margin-bottom:13px}.section-heading h2{font-size:28px;line-height:1.2;letter-spacing:-.035em;margin:0 0 4px}.section-n{white-space:nowrap}.replay-grid,.atlas-grid{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(280px,1fr);gap:14px;align-items:start}.panel{border:1px solid #2d3e49;background:#101b24;border-radius:13px;min-width:0;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 18px 13px}.panel-head h3{margin:3px 0 0;color:#eaf1eb;font-size:18px;letter-spacing:-.025em}.tick{background:#182833;border:1px solid #304652;border-radius:7px;padding:6px 9px;color:#b6dfd3;white-space:nowrap}.route-panel svg{width:100%;height:auto;padding:0 10px}.legend,.transport,.filters,.pages{display:flex;align-items:center;gap:10px}.legend,.transport{padding:0 18px 13px}.legend label,.checked{display:inline-flex;align-items:center;gap:5px;color:#b4c5ce;font-size:13px}.swatch{height:3px;width:14px;display:inline-block}.left{background:#98ecc6}.right{background:#f0bc78}.hold{background:#a1b6cd}.transport input[type=range]{flex:1;min-width:48px}.foot{color:#9db1bf;font-size:12px;padding:0 18px 14px;margin:0}.arm{margin:0 14px 10px;border:1px solid #2d3e49;border-left:3px solid var(--accent);border-radius:9px;padding:11px 12px;background:#131f28}.arm-title{display:flex;justify-content:space-between;gap:8px}.arm-title strong{font-size:16px}.arm p{margin:2px 0;font-size:12px;color:#abbeca}.arm small{font-size:11px;color:var(--accent)}.raw{margin:14px;color:#b4c5ce;font-size:13px}.raw summary{cursor:pointer}.raw ul{padding-left:19px}.filters{padding:0 17px 12px;flex-wrap:wrap}.filters input[type=search]{max-width:100%;width:235px}.table-wrap{overflow:auto;max-height:448px}.table-wrap th{position:sticky;top:0;background:#15232e;z-index:1}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:11px 13px;border-top:1px solid #293b49;vertical-align:top}th{color:#b7c9d3;white-space:nowrap}td{color:#dce9e6}.tensor-button{border:0;padding:0;background:none;text-align:left;color:#a5eccd;font:inherit;font-family:ui-monospace,monospace;overflow-wrap:anywhere;min-width:88px}.tensor-button:hover{text-decoration:underline}tr.selected{background:#182d32}.bar{display:block;background:#243b47;height:4px;margin-top:4px;border-radius:999px;min-width:38px}.bar span{display:block;background:#85e3bc;height:100%;border-radius:inherit}.pages{justify-content:space-between;padding:11px 14px;color:#adbfca;font-size:12px}.pages .button{min-height:32px;padding:4px 9px}.tensor-detail{border-top:1px solid #293b49;padding:11px 15px;color:#b8cdd4;font-size:12px;overflow-wrap:anywhere}.score{margin:0 15px 11px;padding:10px 12px;border:1px solid #2d3d49;border-radius:8px}.score p{margin:4px 0;color:#bdcbd1;font-size:13px}.delta-plus{color:#a1f2cd}.delta-minus{color:#f1c17e}.fingerprint{font:12px ui-monospace,monospace;overflow-wrap:anywhere;color:#acd9ca}.provenance{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;padding:14px 18px;margin:0;color:#bdcdd4}.provenance dt{font-weight:700;color:#edf3eb}.provenance dd{margin:0;overflow-wrap:anywhere}.sr{height:1px;width:1px;position:absolute;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}footer{margin:25px 0;padding:13px 0 24px;border-top:1px solid #2d3e49;font:650 11px ui-monospace,monospace;letter-spacing:.07em;color:#9cbbae}footer span{float:right;color:#a7b5bf;letter-spacing:0}
+@media(max-width:920px){.replay-grid,.atlas-grid{grid-template-columns:1fr}.arms-panel #arms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 12px}.arms-panel .arm{margin:0}.mast nav{gap:14px}.shell{width:calc(100% - 42px)}}
+@media(max-width:550px){.shell{width:calc(100% - 24px)}.mast-inner{flex-wrap:wrap;gap:10px;padding-block:10px}.mast nav{order:3;width:100%;justify-content:space-between;padding:0 4px}.brand{gap:8px}.brand svg{width:34px;height:34px}.topline{padding-top:28px;align-items:flex-start;flex-direction:column}.topline h1{font-size:35px}.summary{grid-template-columns:repeat(2,1fr)}.metric{padding:10px 12px;min-height:78px}.metric strong{font-size:21px}.section{margin-top:28px}.section-n{display:none}.arms-panel #arms{grid-template-columns:1fr}.route-panel svg{min-height:185px}.transport,.legend{gap:6px;padding-inline:12px}.transport select{padding:6px}.provenance{display:block}.provenance dd{margin:1px 0 10px}.filters input[type=search]{width:170px}th,td{padding:9px 8px}footer span{float:none;display:block;margin-top:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to experiment</a>
+<header class="mast"><div class="shell mast-inner">
+<a href="#main" class="brand" aria-label="Switchyard home"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="currentColor"/><path d="M10 29h8V11h12M18 20h7l5 5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="29" r="2" fill="currentColor"/><circle cx="30" cy="11" r="2" fill="currentColor"/><circle cx="30" cy="25" r="2" fill="currentColor"/></svg><span>Switchyard<span class="brand-sub">RESEARCH WORKBENCH</span></span></a>
+<nav aria-label="Workbench"><a href="#replay">Replay</a><a href="#atlas">Weight Atlas</a><a href="#evidence">Evidence</a></nav>
+<div class="import"><button id="import-btn" type="button" class="button">Import bundle <span aria-hidden="true">↗</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+</div></header>
+<main class="shell" id="main">
+<section class="topline" aria-labelledby="scenario"><div><h1 id="scenario">Switchyard</h1><p class="subline">Replay what happened. See what changed in the model.</p></div><span id="evidence-tag" class="tag">Loading</span></section>
+<p id="app-status" class="notice" role="status" hidden></p>
+<div id="summary" class="summary" aria-label="Experiment summary"></div>
+<section id="replay" class="section" aria-labelledby="replay-title">
+<div class="section-heading"><div><h2 id="replay-title">Branch replay</h2><p>Compare recorded paths from a shared starting state.</p></div><span class="section-n" aria-hidden="true">01 / REPLAY</span></div>
+<div class="replay-grid">
+<article class="panel route-panel" aria-labelledby="route-title">
+<div class="panel-head"><div><span class="small">SYNCHRONIZED VIEW</span><h3 id="route-title">Trajectory schematic</h3></div><output id="tick-label" class="tick">T+00</output></div>
+<svg id="route" viewBox="0 0 760 340" role="img" aria-label="Observed top-down replay traces. The route table contains the numeric equivalents.">
+<defs><pattern id="gridMinor" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1d2b35" stroke-width="1"/></pattern><pattern id="grid" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="url(#gridMinor)"/><path d="M120 0L0 0 0 120" fill="none" stroke="#2c3b46" stroke-width="1"/></pattern></defs>
+<rect x="10" y="5" width="740" height="320" rx="12" fill="url(#grid)" stroke="#283744"/>
+<g id="drawing"></g></svg>
+<div class="legend" aria-label="Route visibility">
+<label><input type="checkbox" data-arm="left" checked><span class="swatch left"></span>Left</label>
+<label><input type="checkbox" data-arm="right" checked><span class="swatch right"></span>Right</label>
+<label><input type="checkbox" data-arm="hold" checked><span class="swatch hold"></span>Hold</label></div>
+<div class="transport"><button id="play" type="button" class="button primary">Play</button><button id="prev" type="button" class="button icon" aria-label="Previous recorded tick">‹</button><button id="next" type="button" class="button icon" aria-label="Next recorded tick">›</button><label class="sr" for="scrub">Recorded tick</label><input id="scrub" type="range" min="0" max="0" value="0"><label class="sr" for="speed">Playback speed</label><select id="speed"><option value="1">1×</option><option value="2">2×</option><option value=".5">0.5×</option></select></div>
+<p class="foot">This is a schematic of recorded positions, not game footage. Between samples the last observation stays on screen.</p>
+</article>
+<aside class="panel arms-panel" aria-labelledby="arm-title"><div class="panel-head"><div><span class="small">MATCHED FORK</span><h3 id="arm-title">Branch outcomes</h3></div></div><div id="arms"></div><details class="raw"><summary>Inspect recorded frames</summary><div id="frame-data"></div></details></aside>
+</div>
+</section>
+<section class="section" id="atlas" aria-labelledby="atlas-title">
+<div class="section-heading"><div><h2 id="atlas-title">Weight Atlas</h2><p>Inspect changes without modifying a checkpoint.</p></div><span class="section-n" aria-hidden="true">02 / ATLAS</span></div>
+<div class="atlas-grid"><article class="panel atlas-panel"><div class="panel-head"><div><span class="small">TENSOR COMPARISON</span><h3>Checkpoint delta</h3></div><span id="atlas-count" class="tick">0 tensors</span></div>
+<div class="filters"><label><span class="sr">Filter tensors by name</span><input id="filter" type="search" placeholder="Filter tensor names"></label><label><span class="sr">Sort tensor rows</span><select id="sort"><option value="delta">Largest relative change</option><option value="name">Name</option><option value="cosine">Lowest cosine</option></select></label><label class="checked"><input id="only-changed" type="checkbox">Changed only</label></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Tensor</th><th scope="col">Relative L2</th><th scope="col">Cosine</th><th scope="col">Status</th></tr></thead><tbody id="tensors"></tbody></table></div>
+<div class="pages"><button class="button" id="page-prev" type="button">Previous</button><span id="page-label"></span><button class="button" id="page-next" type="button">Next</button></div>
+<div id="tensor-detail" class="tensor-detail" aria-live="polite"></div></article>
+<aside class="panel score-panel"><div class="panel-head"><div><span class="small">PAIRED HELD-OUT SCORES</span><h3>What changed in behavior</h3></div></div><div id="scores"></div><p class="foot">A weight change and a score change can coincide. A controlled edit is needed to attribute cause.</p></aside></div>
+</section>
+<section id="evidence" class="section" aria-labelledby="evidence-title"><div class="section-heading"><div><h2 id="evidence-title">Evidence ledger</h2><p>Check what this report can and cannot establish.</p></div><span class="section-n" aria-hidden="true">03 / PROVENANCE</span></div><article class="panel"><dl id="provenance" class="provenance"></dl></article></section>
+<footer>SWITCHYARD <span>Local report · No account or network needed</span></footer>
+</main>
+<script id="bundle-data" type="application/json">{"schema":"switchyard.bundle/v1","replay":{"schema":"switchyard.audit/v1","scenario":"Loading yard / left bypass","evidence":"synthetic","source":"2e90a82e511933a3364aa79a5a636539871fd34182a92f25ffa156364164b330","initial_state":"24d6a778fb032a44d39b5d6fc58e11d459a424d4fdcd9f07118c3047f9d3e040","qualified":true,"branch_tick":20,"prefix_frames":3,"successful_branches":["left"],"traces":{"left":{"frames":[{"tick":0,"x":0,"z":0,"view":"6e143b90cc0ec712aa8431c503b1ee4d34d6e4d224dda795e324a9e6bc467e63","action":"observe","contacts":0},{"tick":10,"x":0,"z":-1,"view":"875bfbae6b442515138f4131e7500632ed4cdea71ddb9ad7976ee1ce1ab5f876","action":"advance","contacts":0},{"tick":20,"x":0,"z":-1,"view":"39634848573ec6221f2e7682aaa66a9703d1845de9bfb8021999bd85d0644892","action":"probe","contacts":1},{"tick":30,"x":-1,"z":-1,"view":"177c053b669b05b65a49f9954522dd616a889e77c938beecd228b7ee24e9d9bc","action":"left","contacts":1},{"tick":40,"x":-1,"z":-2.8,"view":"0d5783754d2fc1365e299887cb0a87e528571d51dcc92ea72f18fca096653894","action":"advance","contacts":1},{"tick":50,"x":0,"z":-2.8,"view":"f9e968860151e325c0038335b49c22b9dc53d3b17c38d4bc5cfdc42a6874c9e9","action":"recenter","contacts":1}],"completed":true,"post_contacts":0},"right":{"frames":[{"tick":0,"x":0,"z":0,"view":"6e143b90cc0ec712aa8431c503b1ee4d34d6e4d224dda795e324a9e6bc467e63","action":"observe","contacts":0},{"tick":10,"x":0,"z":-1,"view":"875bfbae6b442515138f4131e7500632ed4cdea71ddb9ad7976ee1ce1ab5f876","action":"advance","contacts":0},{"tick":20,"x":0,"z":-1,"view":"39634848573ec6221f2e7682aaa66a9703d1845de9bfb8021999bd85d0644892","action":"probe","contacts":1},{"tick":30,"x":1,"z":-1,"view":"3bf1b6c8f03085d2cc88b0e85087b328070958257be20112f6a73eb54eacd309","action":"right","contacts":1},{"tick":40,"x":1,"z":-1.4,"view":"c24a03df05109b81a1823e6426f7bd8d6f757e9cdad2d1df3703214b437baf72","action":"advance","contacts":4},{"tick":50,"x":1,"z":-1.4,"view":"df93e8dbd575197f27a7c2e5248ab488693642a33e043da062c1bf5e3b3a1a05","action":"stop","contacts":4}],"completed":false,"post_contacts":3},"hold":{"frames":[{"tick":0,"x":0,"z":0,"view":"6e143b90cc0ec712aa8431c503b1ee4d34d6e4d224dda795e324a9e6bc467e63","action":"observe","contacts":0},{"tick":10,"x":0,"z":-1,"view":"875bfbae6b442515138f4131e7500632ed4cdea71ddb9ad7976ee1ce1ab5f876","action":"advance","contacts":0},{"tick":20,"x":0,"z":-1,"view":"39634848573ec6221f2e7682aaa66a9703d1845de9bfb8021999bd85d0644892","action":"probe","contacts":1},{"tick":30,"x":0,"z":-1,"view":"dfb86ab8ad59180d764ff04acc792c5194155f2001aaa2126fe5b62844bb998e","action":"hold","contacts":1},{"tick":50,"x":0,"z":-1,"view":"885a4e912ced14780e4eff1a6dac5216a1b1e2584f7946a19b674c3726d88598","action":"hold","contacts":1}],"completed":false,"post_contacts":0}},"scores":[{"name":"New recovery skill","total":24,"baseline":9,"candidate":15,"split":"e2d2edfcbfaf25346924539d1cabf9261f4aebd3909235be8e2069178ba4747b","baseline_checkpoint":"f4a87589b03f80b57c4491806213b43c8379cb5e5af4905e1f97a4c7dfdcc4f1","candidate_checkpoint":"9d51a3dd2df29f58153e0ab94bd9eb0b69f9a3b8de78d04764e4440f5163634b","delta_pp":25.0},{"name":"Earlier return skill","total":24,"baseline":22,"candidate":21,"split":"9982f8e6016f2a61926fe4ded766606bed62b9630b46eac331b2f6c9ff9da4cb","baseline_checkpoint":"f4a87589b03f80b57c4491806213b43c8379cb5e5af4905e1f97a4c7dfdcc4f1","candidate_checkpoint":"9d51a3dd2df29f58153e0ab94bd9eb0b69f9a3b8de78d04764e4440f5163634b","delta_pp":-4.166666666666667}]},"atlas":{"schema":"switchyard.atlas/v1","baseline_checkpoint":"f4a87589b03f80b57c4491806213b43c8379cb5e5af4905e1f97a4c7dfdcc4f1","candidate_checkpoint":"9d51a3dd2df29f58153e0ab94bd9eb0b69f9a3b8de78d04764e4440f5163634b","tensors":[{"name":"encoder.weight","shape":[4],"baseline_dtype":"F32","candidate_dtype":"F32","status":"unchanged","parameters":4,"changed":0,"l2":0.0,"relative_l2":0.0,"cosine":1.0,"max_abs_delta":0.0},{"name":"recovery.weight","shape":[4],"baseline_dtype":"F32","candidate_dtype":"F32","status":"changed","parameters":4,"changed":4,"l2":0.8660254158289038,"relative_l2":1.581138816733067,"cosine":0.3960590201415392,"max_abs_delta":0.7000000104308128},{"name":"return.weight","shape":[4],"baseline_dtype":"F32","candidate_dtype":"F32","status":"changed","parameters":4,"changed":3,"l2":0.024494892317797973,"relative_l2":0.1224744597639782,"cosine":0.9943788223748564,"max_abs_delta":0.019999995827674866}]},"score_matches":[true,true]}</script>
+<script>"use strict";
+const $=id=>document.getElementById(id), arms=["left","right","hold"];
+const ink={left:"#98ecc6",right:"#f0bc78",hold:"#a1b6cd"}, dash={left:"",right:"7 5",hold:"2 5"};
+let current, timepoints=[], index=0, timer=null, page=0, selected=null, imported=false;
+const mono=/^[0-9a-f]{64}$/, maxBytes=16*1024*1024;
+const whole=n=>Number.isSafeInteger(n)&&n>=0, finite=n=>typeof n==="number"&&Number.isFinite(n);
+function el(name,text,cl){const x=document.createElement(name); if(text!==undefined)x.textContent=text; if(cl)x.className=cl; return x;}
+function svg(name,attrs,label){const x=document.createElementNS("http://www.w3.org/2000/svg",name); for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v)); if(label)x.textContent=label; return x;}
+function cap(s){return s[0].toUpperCase()+s.slice(1);}
+function exactId(x){return typeof x==="string"&&mono.test(x);}
+function verifyStructure(d){
+ if(!d||d.schema!=="switchyard.bundle/v1"||d.replay?.schema!=="switchyard.audit/v1")throw Error("Choose a report bundle exported by the Switchyard CLI.");
+ const r=d.replay;
+ if(typeof r.scenario!=="string"||!exactId(r.source)||!exactId(r.initial_state)||!whole(r.branch_tick)||
+ !["synthetic","simulator-scripted","simulator-policy"].includes(r.evidence)||!Array.isArray(r.scores)||r.scores.length>50||
+ !Array.isArray(r.successful_branches)||!whole(r.prefix_frames))throw Error("The replay bundle is incomplete.");
+ for(const arm of arms){
+   const t=r.traces?.[arm];
+   if(!t||!whole(t.post_contacts)||typeof t.completed!=="boolean"||!Array.isArray(t.frames)||t.frames.length<3||t.frames.length>10000)throw Error("An arm trace is missing.");
+   let last=-1;
+   for(const f of t.frames){
+    if(!whole(f.tick)||f.tick<=last||!finite(f.x)||!finite(f.z)||Math.abs(f.x)>1e6||Math.abs(f.z)>1e6||
+       !whole(f.contacts)||typeof f.action!=="string"||!exactId(f.view))throw Error("The replay trace contains invalid fields.");
+    last=f.tick;
+   }
+ }
+ for(const s of r.scores)if(typeof s.name!=="string"||!whole(s.baseline)||!whole(s.candidate)||!whole(s.total)||
+   !s.total||s.baseline>s.total||s.candidate>s.total||!exactId(s.split)||!exactId(s.baseline_checkpoint)||!exactId(s.candidate_checkpoint))
+   throw Error("The score ledger contains invalid fields.");
+ if(d.atlas!==null){
+  const a=d.atlas;
+  if(a?.schema!=="switchyard.atlas/v1"||!exactId(a.baseline_checkpoint)||!exactId(a.candidate_checkpoint)||
+     !Array.isArray(a.tensors)||a.tensors.length>100000)throw Error("The checkpoint table is invalid.");
+  for(const t of a.tensors)if(typeof t.name!=="string"||typeof t.status!=="string")throw Error("A tensor row is invalid.");
+ }
+ return d;
+}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textContent="Play";$("play").setAttribute("aria-pressed","false");}
+function alertStatus(message){$("app-status").hidden=!message;$("app-status").textContent=message||"";}
+function metric(a,b){const m=el("div",undefined,"metric");m.append(el("span",a),el("strong",b));return m;}
+function load(d){
+ current=verifyStructure(d); stop(); index=0;page=0;selected=null;
+ const r=d.replay;
+ timepoints=[...new Set(arms.flatMap(a=>r.traces[a].frames.map(f=>f.tick)))].sort((a,b)=>a-b);
+ $("scenario").textContent=r.scenario;
+ $("evidence-tag").textContent=r.evidence==="synthetic"?"SYNTHETIC DEMO":r.evidence==="simulator-scripted"?"SCRIPTED SIMULATION":"POLICY SIMULATION";
+ $("scrub").max=String(timepoints.length-1);$("scrub").value="0";
+ $("summary").replaceChildren(metric("Replay arms","3 / 3"),metric("Shared start frames",r.prefix_frames),metric("Reached goal without new contact",r.successful_branches.length+" / 2"),metric("Compared tensors",d.atlas?.tensors.length??"Not loaded"));
+ $("filter").value="";$("only-changed").checked=false;$("sort").value="delta";
+ renderMotion();renderAtlas();renderScoring();renderProvenance();
+}
+function lastAt(trace,tick){
+ let lo=0,hi=trace.length;
+ while(lo<hi){const mid=(lo+hi)>>>1;if(trace[mid].tick<=tick)lo=mid+1;else hi=mid;}
+ return Math.max(0,lo-1);
+}
+function renderMotion(){
+ const r=current.replay, now=timepoints[index], group=$("drawing");
+ $("scrub").value=String(index);$("scrub").setAttribute("aria-valuetext","Tick "+now);
+ $("tick-label").textContent="T+"+String(now).padStart(2,"0");
+ $("prev").disabled=index===0; $("next").disabled=index===timepoints.length-1;
+ const visible=new Set([...document.querySelectorAll("input[data-arm]:checked")].map(x=>x.dataset.arm));
+ let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity;
+ for(const name of arms)for(const f of r.traces[name].frames){minx=Math.min(minx,f.x);maxx=Math.max(maxx,f.x);minz=Math.min(minz,f.z);maxz=Math.max(maxz,f.z);}
+ const scale=Math.min(530/Math.max(1,maxx-minx),220/Math.max(1,maxz-minz));
+ const pt=f=>[380+(f.x-(minx+maxx)/2)*scale,166+(f.z-(minz+maxz)/2)*scale];
+ const path=seq=>seq.map((f,i)=>(i?"L":"M")+pt(f).map(x=>x.toFixed(2)).join(",")).join(" ");
+ group.replaceChildren();
+ const start=r.traces.left.frames[0], fork=r.traces.left.frames.find(x=>x.tick===r.branch_tick);
+ for(const [f,label] of [[start,"START"],[fork,"SHARED FORK"]]){
+   if(!f)continue;const [x,y]=pt(f);
+   group.append(svg("circle",{cx:x,cy:y,r:15,fill:"none",stroke:"#edf3eb","stroke-opacity":.4}),
+    svg("text",{x:x+18,y:y+4,fill:"#c1d4dc","font-size":11,"font-family":"monospace"},label));
+ }
+ for(const arm of ["hold","right","left"]){
+   if(!visible.has(arm))continue;
+   const frames=r.traces[arm].frames, at=lastAt(frames,now), active=frames[at],[x,y]=pt(active);
+   group.append(svg("path",{d:path(frames),fill:"none",stroke:ink[arm],"stroke-width":2,
+      "stroke-opacity":.25,"stroke-dasharray":dash[arm]}),
+     svg("path",{d:path(frames.slice(0,at+1)),fill:"none",stroke:ink[arm],"stroke-width":4,
+      "stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":dash[arm]}),
+     svg("circle",{cx:x,cy:y,r:7,fill:ink[arm],stroke:"#0b1219","stroke-width":2}));
+ }
+ group.append(svg("text",{x:24,y:305,fill:"#9db3c0","font-size":10,"font-family":"monospace"},"XZ  /  POSITION IN METERS"));
+ const cards=[], descriptions=[];
+ for(const arm of arms){
+   const v=r.traces[arm], f=v.frames[lastAt(v.frames,now)];
+   const card=el("div",undefined,"arm");card.style.setProperty("--accent",ink[arm]);
+   const top=el("div",undefined,"arm-title");
+   const state=arm==="hold"?"Stayed put":v.completed&&v.post_contacts===0?"Goal reached":v.completed?"Reached goal with contact":"Did not reach goal";
+   top.append(el("strong",cap(arm)),el("small",state));
+   card.append(top,el("p",v.post_contacts+" post-fork contact ticks"),el("p","At T+"+f.tick+": "+f.action+" · "+f.x.toFixed(2)+", "+f.z.toFixed(2)+" m"));
+   cards.push(card);descriptions.push(el("li",cap(arm)+": last archived tick "+f.tick+", "+f.action+", observation "+f.view.slice(0,14)+"…"));
+ }
+ $("arms").replaceChildren(...cards);
+ const list=el("ul");list.append(...descriptions);$("frame-data").replaceChildren(list);
+}
+function pretty(x){return finite(x)?x.toLocaleString("en-US",{maximumSignificantDigits:4}):"—";}
+function renderAtlas(){
+ const a=current.atlas, q=$("filter").value.trim().toLowerCase(), order=$("sort").value, changed=$("only-changed").checked;
+ const rows=(a?.tensors??[]).filter(t=>t.name.toLowerCase().includes(q)&&(!changed||t.status==="changed"));
+ rows.sort((x,y)=>order==="name"?x.name.localeCompare(y.name):order==="cosine"?
+     ((finite(x.cosine)?x.cosine:2)-(finite(y.cosine)?y.cosine:2)||x.name.localeCompare(y.name)):
+     ((finite(y.relative_l2)?y.relative_l2:-1)-(finite(x.relative_l2)?x.relative_l2:-1)||x.name.localeCompare(y.name)));
+ const per=30, count=Math.ceil(rows.length/per);page=Math.min(page,Math.max(0,count-1));
+ $("atlas-count").textContent=rows.length+" / "+(a?.tensors.length??0)+" tensors";
+ $("page-label").textContent=count?"Page "+(page+1)+" of "+count:"No pages";
+ $("page-prev").disabled=page===0;$("page-next").disabled=page+1>=count;
+ const v=rows.slice(page*per,page*per+per), top=v.reduce((m,t)=>Math.max(m,finite(t.relative_l2)?t.relative_l2:0),0)||1;
+ const lines=v.map(t=>{
+   const tr=el("tr");if(t.name===selected)tr.className="selected";
+   const name=el("td"), btn=el("button",t.name,"tensor-button");btn.type="button";
+   btn.setAttribute("aria-pressed",String(t.name===selected));
+   btn.addEventListener("click",()=>{selected=t.name;for(const b of $("tensors").querySelectorAll("button")){const is=b===btn;b.setAttribute("aria-pressed",String(is));b.closest("tr").classList.toggle("selected",is);}tensorDetail(t);});
+   name.append(btn);
+   const delta=el("td",finite(t.relative_l2)?pretty(t.relative_l2*100)+"%":"—");
+   if(finite(t.relative_l2)){const bar=el("span",undefined,"bar"), fill=el("span");bar.setAttribute("aria-hidden","true");fill.style.width=(100*Math.max(0,Math.min(1,t.relative_l2/top)))+"%";bar.append(fill);delta.append(bar);}
+   tr.append(name,delta,el("td",pretty(t.cosine)),el("td",t.status));return tr;
+ });
+ if(!lines.length){const line=el("tr"),td=el("td",a?"No tensors match these filters.":"No checkpoint comparison was supplied.");td.colSpan=4;line.append(td);lines.push(line);}
+ $("tensors").replaceChildren(...lines);tensorDetail(rows.find(t=>t.name===selected));
+}
+function tensorDetail(t){
+ const p=$("tensor-detail");
+ if(!t){p.textContent="Select a tensor to inspect its shape, dtype and absolute delta.";return;}
+ p.replaceChildren(el("strong",t.name),el("span"," · Shape ["+(Array.isArray(t.shape)?t.shape.join(", "):"not available")+"] · "+
+  (t.baseline_dtype??"—")+" → "+(t.candidate_dtype??"—")+" · "+pretty(t.changed)+" / "+pretty(t.parameters)+
+  " changed · L2 "+pretty(t.l2)+" · max |Δ| "+pretty(t.max_abs_delta)));
+}
+function renderScoring(){
+ const a=current.atlas, rows=current.replay.scores.map(s=>{
+   const d=100*(s.candidate-s.baseline)/s.total;
+   const link=a&&s.baseline_checkpoint===a.baseline_checkpoint&&s.candidate_checkpoint===a.candidate_checkpoint;
+   const row=el("div",undefined,"score");
+   row.append(el("strong",s.name),el("p",s.baseline+" → "+s.candidate+" / "+s.total),
+    el("strong",(d>=0?"+":"")+d.toFixed(2)+" percentage points",d>=0?"delta-plus":"delta-minus"),
+    el("p",link?"Checkpoint hashes match the atlas.":"Not joined to these checkpoint bytes."));
+   return row;
+ });
+ $("scores").replaceChildren(...(rows.length?rows:[el("p","No matched score rows.","foot")]));
+}
+function renderProvenance(){
+ const r=current.replay,a=current.atlas;
+ const pairs=[["Evidence class",r.evidence],["Replay source SHA-256",r.source],
+ ["Initial state SHA-256",r.initial_state],["Observation match",imported?"Imported bundle; rerun CLI verification against the original receipt.":"CLI matched declared pre-fork ticks, positions, view fingerprints, actions and contact counts."],
+ ["Held-out set",r.scores.length?"Each displayed row used matching declared set hashes and denominators.":"No held-out score rows supplied."],
+ ["Baseline checkpoint",a?.baseline_checkpoint??"Not supplied"],["Candidate checkpoint",a?.candidate_checkpoint??"Not supplied"],
+ ["Trust boundary","The tool validates receipt consistency. It does not authenticate the engine or prove that checkpoint edits caused behavior."]];
+ $("provenance").replaceChildren(...pairs.flatMap(([k,v])=>[el("dt",k),el("dd",v,k.includes("SHA-256")||k.includes("checkpoint")?"fingerprint":undefined)]));
+}
+function move(n){index=Math.max(0,Math.min(n,timepoints.length-1));renderMotion();}
+function play(){
+ if(timer!==null){stop();return;}
+ if(index>=timepoints.length-1)move(0);
+ $("play").textContent="Pause";$("play").setAttribute("aria-pressed","true");
+ timer=setInterval(()=>{move(index+1);if(index>=timepoints.length-1)stop();},450/Number($("speed").value));
+}
+$("play").addEventListener("click",play);
+$("scrub").addEventListener("input",()=>{stop();move(Number($("scrub").value));});
+$("prev").addEventListener("click",()=>{stop();move(index-1);});
+$("next").addEventListener("click",()=>{stop();move(index+1);});
+$("speed").addEventListener("change",()=>{if(timer!==null){stop();play();}});
+for(const e of document.querySelectorAll("input[data-arm]"))e.addEventListener("change",renderMotion);
+for(const id of ["sort","only-changed","filter"])$(id).addEventListener(id==="filter"?"input":"change",()=>{page=0;renderAtlas();});
+$("page-prev").addEventListener("click",()=>{page--;renderAtlas();});
+$("page-next").addEventListener("click",()=>{page++;renderAtlas();});
+$("import-btn").addEventListener("click",()=>$("import-file").click());
+$("import-file").addEventListener("change",async()=>{
+ const file=$("import-file").files[0];if(!file)return;
+ try{if(file.size>maxBytes)throw Error("A bundle must be at most 16 MiB.");
+ const d=verifyStructure(JSON.parse(await file.text()));imported=true;load(d);
+ alertStatus("Local import loaded. The source receipt should still be checked with the CLI.");
+ }catch(err){alertStatus("Import rejected: "+err.message);}finally{$("import-file").value="";}
+});
+try{load(JSON.parse($("bundle-data").textContent));}catch(err){alertStatus("Report could not be loaded: "+err.message);}
+</script>
+</body></html>
