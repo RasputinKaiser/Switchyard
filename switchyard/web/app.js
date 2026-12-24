@@ -48,7 +48,7 @@ function load(d){
  $("scrub").max=String(timepoints.length-1);$("scrub").value="0";
  $("summary").replaceChildren(metric("Replay arms","3 / 3"),metric("Shared start frames",r.prefix_frames),metric("Reached goal without new contact",r.successful_branches.length+" / 2"),metric("Compared tensors",d.atlas?.tensors.length??"Not loaded"));
  $("filter").value="";$("only-changed").checked=false;$("sort").value="delta";
- renderMotion();renderAtlas();renderScoring();renderProvenance();
+ renderMotion();renderAtlas();renderScoring();renderProvenance();renderOutlook();
 }
 function lastAt(trace,tick){
  let lo=0,hi=trace.length;
@@ -57,6 +57,10 @@ function lastAt(trace,tick){
 }
 function renderMotion(){
  const r=current.replay, now=timepoints[index], group=$("drawing");
+ const chart=$("route"), compact=chart.clientWidth>0&&chart.clientWidth<490;
+ const width=compact?420:760;
+ chart.setAttribute("viewBox","0 0 "+width+" 340");
+ $("plot-bg").setAttribute("width",String(width-20));
  syncVideo(now);
  $("scrub").value=String(index);$("scrub").setAttribute("aria-valuetext","Tick "+now);
  $("tick-label").textContent="T+"+String(now).padStart(2,"0");
@@ -64,15 +68,17 @@ function renderMotion(){
  const visible=new Set([...document.querySelectorAll("input[data-arm]:checked")].map(x=>x.dataset.arm));
  let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity;
  for(const name of arms)for(const f of r.traces[name].frames){minx=Math.min(minx,f.x);maxx=Math.max(maxx,f.x);minz=Math.min(minz,f.z);maxz=Math.max(maxz,f.z);}
- const scale=Math.min(530/Math.max(1,maxx-minx),220/Math.max(1,maxz-minz));
- const pt=f=>[380+(f.x-(minx+maxx)/2)*scale,166+(f.z-(minz+maxz)/2)*scale];
+ const scale=Math.min((width-130)/Math.max(1,maxx-minx),220/Math.max(1,maxz-minz));
+ const pt=f=>[width/2+(f.x-(minx+maxx)/2)*scale,166+(f.z-(minz+maxz)/2)*scale];
  const path=seq=>seq.map((f,i)=>(i?"L":"M")+pt(f).map(x=>x.toFixed(2)).join(",")).join(" ");
  group.replaceChildren();
+ const markers=[];
  const start=r.traces.left.frames[0], fork=r.traces.left.frames.find(x=>x.tick===r.branch_tick);
  for(const [f,label] of [[start,"START"],[fork,"SHARED FORK"]]){
    if(!f)continue;const [x,y]=pt(f);
-   group.append(svg("circle",{cx:x,cy:y,r:15,fill:"none",stroke:"#edf3eb","stroke-opacity":.4}),
-    svg("text",{x:x+18,y:y+4,fill:"#c1d4dc","font-size":11,"font-family":"monospace"},label));
+   markers.push(svg("circle",{cx:x,cy:y,r:13,fill:"none",stroke:"#edf3eb","stroke-opacity":.4}),
+    svg("text",{x:x+18,y:y+(label==="START"?14:-10),fill:"#d6e1e4","font-size":compact?14:11,
+       "font-family":"monospace",stroke:"#10202a","stroke-width":3,"paint-order":"stroke"},label));
  }
  for(const arm of ["hold","right","left"]){
    if(!visible.has(arm))continue;
@@ -83,6 +89,7 @@ function renderMotion(){
       "stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":dash[arm]}),
      svg("circle",{cx:x,cy:y,r:7,fill:ink[arm],stroke:"#0b1219","stroke-width":2}));
  }
+ group.append(...markers);
  group.append(svg("text",{x:24,y:305,fill:"#9db3c0","font-size":10,"font-family":"monospace"},"XZ  /  POSITION IN METERS"));
  const cards=[], descriptions=[];
  for(const arm of arms){
@@ -91,7 +98,7 @@ function renderMotion(){
    const top=el("div",undefined,"arm-title");
    const state=arm==="hold"?"Stayed put":v.completed&&v.post_contacts===0?"Goal reached":v.completed?"Reached goal with contact":"Did not reach goal";
    top.append(el("strong",cap(arm)),el("small",state));
-   card.append(top,el("p",v.post_contacts+" post-fork contact ticks"),el("p","At T+"+f.tick+": "+f.action+" · "+f.x.toFixed(2)+", "+f.z.toFixed(2)+" m"));
+   card.append(top,el("p",v.post_contacts===0?"No new contact after the split":v.post_contacts+" contact ticks after the split"),el("p","At T+"+f.tick+": "+f.action+" · "+f.x.toFixed(2)+", "+f.z.toFixed(2)+" m"));
    cards.push(card);descriptions.push(el("li",cap(arm)+": last archived tick "+f.tick+", "+f.action+", observation "+f.view.slice(0,14)+"…"));
  }
  $("arms").replaceChildren(...cards);
@@ -149,6 +156,45 @@ function renderProvenance(){
  ["Baseline checkpoint",a?.baseline_checkpoint??"Not supplied"],["Candidate checkpoint",a?.candidate_checkpoint??"Not supplied"],
  ["Trust boundary","The tool validates receipt consistency. It does not authenticate the engine or prove that checkpoint edits caused behavior."]];
  $("provenance").replaceChildren(...pairs.flatMap(([k,v])=>[el("dt",k),el("dd",v,k.includes("SHA-256")||k.includes("checkpoint")?"fingerprint":undefined)]));
+}
+function renderOutlook(){
+ const a=current.atlas,r=current.replay;
+ const scores=r.scores.map(s=>({label:s.name,delta:100*(s.candidate-s.baseline)/s.total}));
+ const gain=scores.filter(v=>v.delta>0).sort((a,b)=>b.delta-a.delta)[0];
+ const loss=scores.filter(v=>v.delta<0).sort((a,b)=>a.delta-b.delta)[0];
+ const linked=Boolean(a)&&r.scores.length>0&&r.scores.every(s=>s.baseline_checkpoint===a.baseline_checkpoint&&s.candidate_checkpoint===a.candidate_checkpoint);
+ const cards=[
+  ["What got better",gain?gain.label:"No gain reported",gain?"+"+gain.delta.toFixed(1)+" percentage points":"No positive score change shown","gain"],
+  ["What slipped",loss?loss.label:"No regression reported",loss?loss.delta.toFixed(1)+" percentage points":"No negative score change shown","loss"],
+  ["How much to trust it",imported?"Verify the source receipt":r.evidence==="synthetic"?"Synthetic example":"Declared observations match",
+   imported?"A browser import is not independent verification":linked?"Scores match the checkpoint files":"Scores are not linked to checkpoint files","neutral"]
+ ];
+ $("outlook").replaceChildren(...cards.map(([label,title,value,tone])=>{
+   const c=el("article",undefined,"outlook-card tone-"+tone);
+   c.append(el("h3",label),el("strong",title),el("span",value));return c;
+ }));
+}
+function showSection(moveFocus=false){
+ const id=location.hash.slice(1);
+ const chosen=["replay","atlas","evidence"].includes(id)?id:"replay";
+ document.body.dataset.workspace=chosen;
+ for(const name of ["replay","atlas","evidence"])$(name).hidden=name!==chosen;
+ for(const a of document.querySelectorAll(".mast nav [data-view]")){
+  if(a.dataset.view===chosen)a.setAttribute("aria-current","page");
+  else a.removeAttribute("aria-current");
+ }
+ if(chosen==="replay")renderMotion();
+ else stop();
+ if(chosen!=="replay")window.scrollTo({top:0,behavior:"instant"});
+ if(moveFocus){
+  const h=$(id==="main"?"scenario":chosen+"-title");
+  h.tabIndex=-1;h.focus({preventScroll:true});
+ }
+}
+window.addEventListener("hashchange",()=>{if(current)showSection(true);});
+if(typeof ResizeObserver==="function"){
+ const observer=new ResizeObserver(()=>{if(current&&!$("replay").hidden)renderMotion();});
+ observer.observe($("route"));
 }
 function move(n){index=Math.max(0,Math.min(n,timepoints.length-1));renderMotion();}
 function play(){
@@ -212,4 +258,4 @@ $("timing-file").addEventListener("change",async()=>{
  }catch(e){timeMap=null;$("video-status").textContent="Timing map rejected: "+e.message+".";}
  finally{$("timing-file").value="";}
 });
-try{load(JSON.parse($("bundle-data").textContent));}catch(err){alertStatus("Report could not be loaded: "+err.message);}
+try{load(JSON.parse($("bundle-data").textContent));showSection();}catch(err){alertStatus("Report could not be loaded: "+err.message);}

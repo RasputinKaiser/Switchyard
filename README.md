@@ -10,7 +10,7 @@ Open [the self-contained demo](examples/Switchyard.html) after downloading the f
 python -m switchyard demo --out report.html --json bundle.json
 ```
 
-Open **report.html** in a browser. No server, account, network connection, or Python packages needed. Use the transport controls to step or play the three branches together. In Weight Atlas, sort or filter tensors, select one for details, and compare the linked scores. **Import bundle** reads an exported JSON locally, without sending it anywhere. The demo is synthetic and ships no real checkpoints or private captures.
+Open **report.html** in a browser. No server, account, network connection, or Python packages needed. Start with **The run at a glance**, then move between the keyboard-accessible Replay, Weight Atlas, and Evidence views. Use the transport controls to step or play the three branches together. In Weight Atlas, sort or filter tensors, select one for details, and compare the linked scores. **Import bundle** reads an exported JSON locally, without sending it anywhere. The demo is synthetic and ships no real checkpoints or private captures.
 
 ## Bring a run
 

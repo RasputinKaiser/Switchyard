@@ -10,21 +10,27 @@
 <a class="skip" href="#main">Skip to experiment</a>
 <header class="mast"><div class="shell mast-inner">
 <a href="#main" class="brand" aria-label="Switchyard home"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="currentColor"/><path d="M10 29h8V11h12M18 20h7l5 5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="29" r="2" fill="currentColor"/><circle cx="30" cy="11" r="2" fill="currentColor"/><circle cx="30" cy="25" r="2" fill="currentColor"/></svg><span>Switchyard<span class="brand-sub">RESEARCH WORKBENCH</span></span></a>
-<nav aria-label="Workbench"><a href="#replay">Replay</a><a href="#atlas">Weight Atlas</a><a href="#evidence">Evidence</a></nav>
+<nav aria-label="Workbench"><a href="#replay" data-view="replay" aria-current="page">Replay</a><a href="#atlas" data-view="atlas">Weight Atlas</a><a href="#evidence" data-view="evidence">Evidence</a></nav>
 <div class="import"><button id="import-btn" type="button" class="button">Import bundle <span aria-hidden="true">↗</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main class="shell" id="main">
-<section class="topline" aria-labelledby="scenario"><div><h1 id="scenario">Switchyard</h1><p class="subline">Replay what happened. See what changed in the model.</p></div><span id="evidence-tag" class="tag">Loading</span></section>
+<section class="topline" aria-labelledby="scenario"><div><h1 id="scenario">Switchyard</h1><p class="subline">Follow a run from the first decision to the final score.</p></div><span id="evidence-tag" class="tag">Loading</span></section>
 <p id="app-status" class="notice" role="status" hidden></p>
 <div id="summary" class="summary" aria-label="Experiment summary"></div>
+<section class="readout" aria-labelledby="readout-title">
+<div class="readout-head"><h2 id="readout-title">The run at a glance</h2><a class="inline-link" href="#evidence">Check the evidence <span aria-hidden="true">↗</span></a></div>
+<div id="outlook" class="outlook"></div>
+</section>
+<details class="guide"><summary>First time? Start here</summary>
+<ol><li>Play the replay or step to the point where the paths split.</li><li>Open Weight Atlas to compare the checkpoints and scores.</li><li>Use Evidence to check what we matched and what we still don’t know.</li></ol></details>
 <section id="replay" class="section" aria-labelledby="replay-title">
 <div class="section-heading"><div><h2 id="replay-title">Branch replay</h2><p>Compare recorded paths from a shared starting state.</p></div><span class="section-n" aria-hidden="true">01 / REPLAY</span></div>
 <div class="replay-grid">
 <article class="panel route-panel" aria-labelledby="route-title">
 <div class="panel-head"><div><span class="small">SYNCHRONIZED VIEW</span><h3 id="route-title">Trajectory schematic</h3></div><output id="tick-label" class="tick">T+00</output></div>
-<svg id="route" viewBox="0 0 760 340" role="img" aria-label="Observed top-down replay traces. The route table contains the numeric equivalents.">
+<svg id="route" viewBox="0 0 760 340" role="img" aria-label="Observed top-down replay traces. Open Inspect recorded frames for the exact values.">
 <defs><pattern id="gridMinor" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1d2b35" stroke-width="1"/></pattern><pattern id="grid" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="url(#gridMinor)"/><path d="M120 0L0 0 0 120" fill="none" stroke="#2c3b46" stroke-width="1"/></pattern></defs>
-<rect x="10" y="5" width="740" height="320" rx="12" fill="url(#grid)" stroke="#283744"/>
+<rect id="plot-bg" x="10" y="5" width="740" height="320" rx="12" fill="url(#grid)" stroke="#283744"/>
 <g id="drawing"></g></svg>
 <div class="legend" aria-label="Route visibility">
 <label><input type="checkbox" data-arm="left" checked><span class="swatch left"></span>Left</label>
@@ -39,14 +45,14 @@
 <p id="video-status" role="status">No clip or timing map selected.</p>
 <video id="evidence-video" controls playsinline preload="metadata" hidden></video></details>
 </article>
-<aside class="panel arms-panel" aria-labelledby="arm-title"><div class="panel-head"><div><span class="small">MATCHED FORK</span><h3 id="arm-title">Branch outcomes</h3></div></div><div id="arms"></div><details class="raw"><summary>Inspect recorded frames</summary><div id="frame-data"></div></details></aside>
+<aside class="panel arms-panel" aria-labelledby="arm-title"><div class="panel-head"><div><span class="small">MATCHED FORK</span><h3 id="arm-title">What happened</h3></div></div><div id="arms"></div><details class="raw"><summary>Inspect recorded frames</summary><div id="frame-data"></div></details></aside>
 </div>
 </section>
 <section class="section" id="atlas" aria-labelledby="atlas-title">
 <div class="section-heading"><div><h2 id="atlas-title">Weight Atlas</h2><p>Inspect changes without modifying a checkpoint.</p></div><span class="section-n" aria-hidden="true">02 / ATLAS</span></div>
 <div class="atlas-grid"><article class="panel atlas-panel"><div class="panel-head"><div><span class="small">TENSOR COMPARISON</span><h3>Checkpoint delta</h3></div><span id="atlas-count" class="tick">0 tensors</span></div>
 <div class="filters"><label><span class="sr">Filter tensors by name</span><input id="filter" type="search" placeholder="Filter tensor names"></label><label><span class="sr">Sort tensor rows</span><select id="sort"><option value="delta">Largest relative change</option><option value="name">Name</option><option value="cosine">Lowest cosine</option></select></label><label class="checked"><input id="only-changed" type="checkbox">Changed only</label></div>
-<div class="table-wrap"><table><thead><tr><th scope="col">Tensor</th><th scope="col">Relative L2</th><th scope="col">Cosine</th><th scope="col">Status</th></tr></thead><tbody id="tensors"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Tensor</th><th scope="col"><abbr title="L2 distance relative to the baseline tensor norm">Relative change</abbr></th><th scope="col"><abbr title="Cosine similarity: 1 means the same direction">Similarity</abbr></th><th scope="col">Status</th></tr></thead><tbody id="tensors"></tbody></table></div>
 <div class="pages"><button class="button" id="page-prev" type="button">Previous</button><span id="page-label"></span><button class="button" id="page-next" type="button">Next</button></div>
 <div id="tensor-detail" class="tensor-detail" aria-live="polite"></div></article>
 <aside class="panel score-panel"><div class="panel-head"><div><span class="small">PAIRED HELD-OUT SCORES</span><h3>What changed in behavior</h3></div></div><div id="scores"></div><p class="foot">A weight change and a score change can coincide. A controlled edit is needed to attribute cause.</p></aside></div>

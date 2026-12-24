@@ -4,3 +4,30 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 
 .media-fields{display:grid;gap:10px}.media-fields label{display:grid;gap:3px;min-width:0}.media-fields input{max-width:100%}#evidence-video{width:100%;max-height:420px;border-radius:8px}.raw[open]>summary{margin-bottom:8px}
+
+/* Review mode: outcomes first, with the evidence within reach. */
+body{background:radial-gradient(ellipse at 50% -165px,#203232 0,transparent 650px),#0b1219}
+.mast{position:sticky;top:0;z-index:5;background:#0e1720}
+.mast nav a{padding:9px 10px;border-radius:7px}
+.mast nav a[aria-current=page]{background:#1c3034;color:#a6ecd3}
+.readout{margin-top:18px}
+.readout-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.readout-head h2{margin:0;font-size:18px;letter-spacing:-.025em}
+.inline-link{color:#a8dfcc;font-size:13px;white-space:nowrap}
+.outlook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.outlook-card{min-width:0;padding:12px 14px 13px;background:#132129;border:1px solid #2b4048;border-top:2px solid #7d989f;border-radius:8px}
+.outlook-card h3{font-size:12px;font-weight:650;margin:0 0 5px;color:#bed0d0}
+.outlook-card strong{font-size:17px;font-weight:720;line-height:1.18;display:block;overflow-wrap:anywhere}
+.outlook-card span{color:#afc2c8;font-size:12px}
+.outlook-card.tone-gain{border-top-color:#95daba}.outlook-card.tone-loss{border-top-color:#e4b473}
+.guide{margin:14px 0;color:#b8c9d0;font-size:13px}
+.guide summary{cursor:pointer;color:#c0dbd1}.guide ol{padding-left:20px}
+.section{scroll-margin-top:105px}
+body[data-workspace=atlas] :is(.topline,.summary,.readout,.guide),
+body[data-workspace=evidence] :is(.topline,.summary,.readout,.guide){display:none}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:3px}
+@media(max-width:550px){
+ .outlook{grid-template-columns:1fr;gap:6px}.outlook-card{padding-block:10px}
+ .outlook-card strong{font-size:16px}.readout-head h2{font-size:17px}.inline-link{font-size:12px}
+ .section{scroll-margin-top:124px}.mast nav a{padding:6px 7px;font-size:13px}
+}

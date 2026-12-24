@@ -10,27 +10,60 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 
 .media-fields{display:grid;gap:10px}.media-fields label{display:grid;gap:3px;min-width:0}.media-fields input{max-width:100%}#evidence-video{width:100%;max-height:420px;border-radius:8px}.raw[open]>summary{margin-bottom:8px}
+
+/* Review mode: outcomes first, with the evidence within reach. */
+body{background:radial-gradient(ellipse at 50% -165px,#203232 0,transparent 650px),#0b1219}
+.mast{position:sticky;top:0;z-index:5;background:#0e1720}
+.mast nav a{padding:9px 10px;border-radius:7px}
+.mast nav a[aria-current=page]{background:#1c3034;color:#a6ecd3}
+.readout{margin-top:18px}
+.readout-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.readout-head h2{margin:0;font-size:18px;letter-spacing:-.025em}
+.inline-link{color:#a8dfcc;font-size:13px;white-space:nowrap}
+.outlook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.outlook-card{min-width:0;padding:12px 14px 13px;background:#132129;border:1px solid #2b4048;border-top:2px solid #7d989f;border-radius:8px}
+.outlook-card h3{font-size:12px;font-weight:650;margin:0 0 5px;color:#bed0d0}
+.outlook-card strong{font-size:17px;font-weight:720;line-height:1.18;display:block;overflow-wrap:anywhere}
+.outlook-card span{color:#afc2c8;font-size:12px}
+.outlook-card.tone-gain{border-top-color:#95daba}.outlook-card.tone-loss{border-top-color:#e4b473}
+.guide{margin:14px 0;color:#b8c9d0;font-size:13px}
+.guide summary{cursor:pointer;color:#c0dbd1}.guide ol{padding-left:20px}
+.section{scroll-margin-top:105px}
+body[data-workspace=atlas] :is(.topline,.summary,.readout,.guide),
+body[data-workspace=evidence] :is(.topline,.summary,.readout,.guide){display:none}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:3px}
+@media(max-width:550px){
+ .outlook{grid-template-columns:1fr;gap:6px}.outlook-card{padding-block:10px}
+ .outlook-card strong{font-size:16px}.readout-head h2{font-size:17px}.inline-link{font-size:12px}
+ .section{scroll-margin-top:124px}.mast nav a{padding:6px 7px;font-size:13px}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to experiment</a>
 <header class="mast"><div class="shell mast-inner">
 <a href="#main" class="brand" aria-label="Switchyard home"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="currentColor"/><path d="M10 29h8V11h12M18 20h7l5 5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="29" r="2" fill="currentColor"/><circle cx="30" cy="11" r="2" fill="currentColor"/><circle cx="30" cy="25" r="2" fill="currentColor"/></svg><span>Switchyard<span class="brand-sub">RESEARCH WORKBENCH</span></span></a>
-<nav aria-label="Workbench"><a href="#replay">Replay</a><a href="#atlas">Weight Atlas</a><a href="#evidence">Evidence</a></nav>
+<nav aria-label="Workbench"><a href="#replay" data-view="replay" aria-current="page">Replay</a><a href="#atlas" data-view="atlas">Weight Atlas</a><a href="#evidence" data-view="evidence">Evidence</a></nav>
 <div class="import"><button id="import-btn" type="button" class="button">Import bundle <span aria-hidden="true">↗</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main class="shell" id="main">
-<section class="topline" aria-labelledby="scenario"><div><h1 id="scenario">Switchyard</h1><p class="subline">Replay what happened. See what changed in the model.</p></div><span id="evidence-tag" class="tag">Loading</span></section>
+<section class="topline" aria-labelledby="scenario"><div><h1 id="scenario">Switchyard</h1><p class="subline">Follow a run from the first decision to the final score.</p></div><span id="evidence-tag" class="tag">Loading</span></section>
 <p id="app-status" class="notice" role="status" hidden></p>
 <div id="summary" class="summary" aria-label="Experiment summary"></div>
+<section class="readout" aria-labelledby="readout-title">
+<div class="readout-head"><h2 id="readout-title">The run at a glance</h2><a class="inline-link" href="#evidence">Check the evidence <span aria-hidden="true">↗</span></a></div>
+<div id="outlook" class="outlook"></div>
+</section>
+<details class="guide"><summary>First time? Start here</summary>
+<ol><li>Play the replay or step to the point where the paths split.</li><li>Open Weight Atlas to compare the checkpoints and scores.</li><li>Use Evidence to check what we matched and what we still don’t know.</li></ol></details>
 <section id="replay" class="section" aria-labelledby="replay-title">
 <div class="section-heading"><div><h2 id="replay-title">Branch replay</h2><p>Compare recorded paths from a shared starting state.</p></div><span class="section-n" aria-hidden="true">01 / REPLAY</span></div>
 <div class="replay-grid">
 <article class="panel route-panel" aria-labelledby="route-title">
 <div class="panel-head"><div><span class="small">SYNCHRONIZED VIEW</span><h3 id="route-title">Trajectory schematic</h3></div><output id="tick-label" class="tick">T+00</output></div>
-<svg id="route" viewBox="0 0 760 340" role="img" aria-label="Observed top-down replay traces. The route table contains the numeric equivalents.">
+<svg id="route" viewBox="0 0 760 340" role="img" aria-label="Observed top-down replay traces. Open Inspect recorded frames for the exact values.">
 <defs><pattern id="gridMinor" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1d2b35" stroke-width="1"/></pattern><pattern id="grid" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="url(#gridMinor)"/><path d="M120 0L0 0 0 120" fill="none" stroke="#2c3b46" stroke-width="1"/></pattern></defs>
-<rect x="10" y="5" width="740" height="320" rx="12" fill="url(#grid)" stroke="#283744"/>
+<rect id="plot-bg" x="10" y="5" width="740" height="320" rx="12" fill="url(#grid)" stroke="#283744"/>
 <g id="drawing"></g></svg>
 <div class="legend" aria-label="Route visibility">
 <label><input type="checkbox" data-arm="left" checked><span class="swatch left"></span>Left</label>
@@ -45,14 +78,14 @@
 <p id="video-status" role="status">No clip or timing map selected.</p>
 <video id="evidence-video" controls playsinline preload="metadata" hidden></video></details>
 </article>
-<aside class="panel arms-panel" aria-labelledby="arm-title"><div class="panel-head"><div><span class="small">MATCHED FORK</span><h3 id="arm-title">Branch outcomes</h3></div></div><div id="arms"></div><details class="raw"><summary>Inspect recorded frames</summary><div id="frame-data"></div></details></aside>
+<aside class="panel arms-panel" aria-labelledby="arm-title"><div class="panel-head"><div><span class="small">MATCHED FORK</span><h3 id="arm-title">What happened</h3></div></div><div id="arms"></div><details class="raw"><summary>Inspect recorded frames</summary><div id="frame-data"></div></details></aside>
 </div>
 </section>
 <section class="section" id="atlas" aria-labelledby="atlas-title">
 <div class="section-heading"><div><h2 id="atlas-title">Weight Atlas</h2><p>Inspect changes without modifying a checkpoint.</p></div><span class="section-n" aria-hidden="true">02 / ATLAS</span></div>
 <div class="atlas-grid"><article class="panel atlas-panel"><div class="panel-head"><div><span class="small">TENSOR COMPARISON</span><h3>Checkpoint delta</h3></div><span id="atlas-count" class="tick">0 tensors</span></div>
 <div class="filters"><label><span class="sr">Filter tensors by name</span><input id="filter" type="search" placeholder="Filter tensor names"></label><label><span class="sr">Sort tensor rows</span><select id="sort"><option value="delta">Largest relative change</option><option value="name">Name</option><option value="cosine">Lowest cosine</option></select></label><label class="checked"><input id="only-changed" type="checkbox">Changed only</label></div>
-<div class="table-wrap"><table><thead><tr><th scope="col">Tensor</th><th scope="col">Relative L2</th><th scope="col">Cosine</th><th scope="col">Status</th></tr></thead><tbody id="tensors"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Tensor</th><th scope="col"><abbr title="L2 distance relative to the baseline tensor norm">Relative change</abbr></th><th scope="col"><abbr title="Cosine similarity: 1 means the same direction">Similarity</abbr></th><th scope="col">Status</th></tr></thead><tbody id="tensors"></tbody></table></div>
 <div class="pages"><button class="button" id="page-prev" type="button">Previous</button><span id="page-label"></span><button class="button" id="page-next" type="button">Next</button></div>
 <div id="tensor-detail" class="tensor-detail" aria-live="polite"></div></article>
 <aside class="panel score-panel"><div class="panel-head"><div><span class="small">PAIRED HELD-OUT SCORES</span><h3>What changed in behavior</h3></div></div><div id="scores"></div><p class="foot">A weight change and a score change can coincide. A controlled edit is needed to attribute cause.</p></aside></div>
@@ -111,7 +144,7 @@ function load(d){
  $("scrub").max=String(timepoints.length-1);$("scrub").value="0";
  $("summary").replaceChildren(metric("Replay arms","3 / 3"),metric("Shared start frames",r.prefix_frames),metric("Reached goal without new contact",r.successful_branches.length+" / 2"),metric("Compared tensors",d.atlas?.tensors.length??"Not loaded"));
  $("filter").value="";$("only-changed").checked=false;$("sort").value="delta";
- renderMotion();renderAtlas();renderScoring();renderProvenance();
+ renderMotion();renderAtlas();renderScoring();renderProvenance();renderOutlook();
 }
 function lastAt(trace,tick){
  let lo=0,hi=trace.length;
@@ -120,6 +153,10 @@ function lastAt(trace,tick){
 }
 function renderMotion(){
  const r=current.replay, now=timepoints[index], group=$("drawing");
+ const chart=$("route"), compact=chart.clientWidth>0&&chart.clientWidth<490;
+ const width=compact?420:760;
+ chart.setAttribute("viewBox","0 0 "+width+" 340");
+ $("plot-bg").setAttribute("width",String(width-20));
  syncVideo(now);
  $("scrub").value=String(index);$("scrub").setAttribute("aria-valuetext","Tick "+now);
  $("tick-label").textContent="T+"+String(now).padStart(2,"0");
@@ -127,15 +164,17 @@ function renderMotion(){
  const visible=new Set([...document.querySelectorAll("input[data-arm]:checked")].map(x=>x.dataset.arm));
  let minx=Infinity,maxx=-Infinity,minz=Infinity,maxz=-Infinity;
  for(const name of arms)for(const f of r.traces[name].frames){minx=Math.min(minx,f.x);maxx=Math.max(maxx,f.x);minz=Math.min(minz,f.z);maxz=Math.max(maxz,f.z);}
- const scale=Math.min(530/Math.max(1,maxx-minx),220/Math.max(1,maxz-minz));
- const pt=f=>[380+(f.x-(minx+maxx)/2)*scale,166+(f.z-(minz+maxz)/2)*scale];
+ const scale=Math.min((width-130)/Math.max(1,maxx-minx),220/Math.max(1,maxz-minz));
+ const pt=f=>[width/2+(f.x-(minx+maxx)/2)*scale,166+(f.z-(minz+maxz)/2)*scale];
  const path=seq=>seq.map((f,i)=>(i?"L":"M")+pt(f).map(x=>x.toFixed(2)).join(",")).join(" ");
  group.replaceChildren();
+ const markers=[];
  const start=r.traces.left.frames[0], fork=r.traces.left.frames.find(x=>x.tick===r.branch_tick);
  for(const [f,label] of [[start,"START"],[fork,"SHARED FORK"]]){
    if(!f)continue;const [x,y]=pt(f);
-   group.append(svg("circle",{cx:x,cy:y,r:15,fill:"none",stroke:"#edf3eb","stroke-opacity":.4}),
-    svg("text",{x:x+18,y:y+4,fill:"#c1d4dc","font-size":11,"font-family":"monospace"},label));
+   markers.push(svg("circle",{cx:x,cy:y,r:13,fill:"none",stroke:"#edf3eb","stroke-opacity":.4}),
+    svg("text",{x:x+18,y:y+(label==="START"?14:-10),fill:"#d6e1e4","font-size":compact?14:11,
+       "font-family":"monospace",stroke:"#10202a","stroke-width":3,"paint-order":"stroke"},label));
  }
  for(const arm of ["hold","right","left"]){
    if(!visible.has(arm))continue;
@@ -146,6 +185,7 @@ function renderMotion(){
       "stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":dash[arm]}),
      svg("circle",{cx:x,cy:y,r:7,fill:ink[arm],stroke:"#0b1219","stroke-width":2}));
  }
+ group.append(...markers);
  group.append(svg("text",{x:24,y:305,fill:"#9db3c0","font-size":10,"font-family":"monospace"},"XZ  /  POSITION IN METERS"));
  const cards=[], descriptions=[];
  for(const arm of arms){
@@ -154,7 +194,7 @@ function renderMotion(){
    const top=el("div",undefined,"arm-title");
    const state=arm==="hold"?"Stayed put":v.completed&&v.post_contacts===0?"Goal reached":v.completed?"Reached goal with contact":"Did not reach goal";
    top.append(el("strong",cap(arm)),el("small",state));
-   card.append(top,el("p",v.post_contacts+" post-fork contact ticks"),el("p","At T+"+f.tick+": "+f.action+" · "+f.x.toFixed(2)+", "+f.z.toFixed(2)+" m"));
+   card.append(top,el("p",v.post_contacts===0?"No new contact after the split":v.post_contacts+" contact ticks after the split"),el("p","At T+"+f.tick+": "+f.action+" · "+f.x.toFixed(2)+", "+f.z.toFixed(2)+" m"));
    cards.push(card);descriptions.push(el("li",cap(arm)+": last archived tick "+f.tick+", "+f.action+", observation "+f.view.slice(0,14)+"…"));
  }
  $("arms").replaceChildren(...cards);
@@ -212,6 +252,45 @@ function renderProvenance(){
  ["Baseline checkpoint",a?.baseline_checkpoint??"Not supplied"],["Candidate checkpoint",a?.candidate_checkpoint??"Not supplied"],
  ["Trust boundary","The tool validates receipt consistency. It does not authenticate the engine or prove that checkpoint edits caused behavior."]];
  $("provenance").replaceChildren(...pairs.flatMap(([k,v])=>[el("dt",k),el("dd",v,k.includes("SHA-256")||k.includes("checkpoint")?"fingerprint":undefined)]));
+}
+function renderOutlook(){
+ const a=current.atlas,r=current.replay;
+ const scores=r.scores.map(s=>({label:s.name,delta:100*(s.candidate-s.baseline)/s.total}));
+ const gain=scores.filter(v=>v.delta>0).sort((a,b)=>b.delta-a.delta)[0];
+ const loss=scores.filter(v=>v.delta<0).sort((a,b)=>a.delta-b.delta)[0];
+ const linked=Boolean(a)&&r.scores.length>0&&r.scores.every(s=>s.baseline_checkpoint===a.baseline_checkpoint&&s.candidate_checkpoint===a.candidate_checkpoint);
+ const cards=[
+  ["What got better",gain?gain.label:"No gain reported",gain?"+"+gain.delta.toFixed(1)+" percentage points":"No positive score change shown","gain"],
+  ["What slipped",loss?loss.label:"No regression reported",loss?loss.delta.toFixed(1)+" percentage points":"No negative score change shown","loss"],
+  ["How much to trust it",imported?"Verify the source receipt":r.evidence==="synthetic"?"Synthetic example":"Declared observations match",
+   imported?"A browser import is not independent verification":linked?"Scores match the checkpoint files":"Scores are not linked to checkpoint files","neutral"]
+ ];
+ $("outlook").replaceChildren(...cards.map(([label,title,value,tone])=>{
+   const c=el("article",undefined,"outlook-card tone-"+tone);
+   c.append(el("h3",label),el("strong",title),el("span",value));return c;
+ }));
+}
+function showSection(moveFocus=false){
+ const id=location.hash.slice(1);
+ const chosen=["replay","atlas","evidence"].includes(id)?id:"replay";
+ document.body.dataset.workspace=chosen;
+ for(const name of ["replay","atlas","evidence"])$(name).hidden=name!==chosen;
+ for(const a of document.querySelectorAll(".mast nav [data-view]")){
+  if(a.dataset.view===chosen)a.setAttribute("aria-current","page");
+  else a.removeAttribute("aria-current");
+ }
+ if(chosen==="replay")renderMotion();
+ else stop();
+ if(chosen!=="replay")window.scrollTo({top:0,behavior:"instant"});
+ if(moveFocus){
+  const h=$(id==="main"?"scenario":chosen+"-title");
+  h.tabIndex=-1;h.focus({preventScroll:true});
+ }
+}
+window.addEventListener("hashchange",()=>{if(current)showSection(true);});
+if(typeof ResizeObserver==="function"){
+ const observer=new ResizeObserver(()=>{if(current&&!$("replay").hidden)renderMotion();});
+ observer.observe($("route"));
 }
 function move(n){index=Math.max(0,Math.min(n,timepoints.length-1));renderMotion();}
 function play(){
@@ -275,6 +354,6 @@ $("timing-file").addEventListener("change",async()=>{
  }catch(e){timeMap=null;$("video-status").textContent="Timing map rejected: "+e.message+".";}
  finally{$("timing-file").value="";}
 });
-try{load(JSON.parse($("bundle-data").textContent));}catch(err){alertStatus("Report could not be loaded: "+err.message);}
+try{load(JSON.parse($("bundle-data").textContent));showSection();}catch(err){alertStatus("Report could not be loaded: "+err.message);}
 </script>
 </body></html>
