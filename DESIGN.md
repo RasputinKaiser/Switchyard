@@ -1,0 +1,3 @@
+# Switchyard signal plate
+
+Switchyard should look like a field report with a working instrument inside it. Warm paper, editorial type, and an ink-green form make room for the evidence; the opening plate uses an illustrated, labeled split diagram. The live replay uses an ink-green plotting surface, with lime solid, copper dashed and orchid dotted branches. It is distinct from the reference illustration. Paper remains the default reading surface for evidence and controls; the plot uses an explicit dark contrast palette. Use the saturated colors only for a wayfinding or plot role. Preserve text labels and the keyboard path throughout.

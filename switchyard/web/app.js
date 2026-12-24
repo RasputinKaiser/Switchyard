@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id), arms=["left","right","hold"];
-const ink={left:"#98ecc6",right:"#f0bc78",hold:"#a1b6cd"}, dash={left:"",right:"7 5",hold:"2 5"};
+const ink={left:"#e6f8a7",right:"#ff9d6c",hold:"#eabaf7"}, dash={left:"",right:"7 5",hold:"2 5"};
 let current, timepoints=[], index=0, timer=null, page=0, selected=null, imported=false;
 let timeMap=null, mediaUrl=null;
 const mono=/^[0-9a-f]{64}$/, maxBytes=16*1024*1024;
@@ -140,9 +140,17 @@ function renderScoring(){
  const a=current.atlas, rows=current.replay.scores.map(s=>{
    const d=100*(s.candidate-s.baseline)/s.total;
    const link=a&&s.baseline_checkpoint===a.baseline_checkpoint&&s.candidate_checkpoint===a.candidate_checkpoint;
-   const row=el("div",undefined,"score");
-   row.append(el("strong",s.name),el("p",s.baseline+" → "+s.candidate+" / "+s.total),
-    el("strong",(d>=0?"+":"")+d.toFixed(2)+" percentage points",d>=0?"delta-plus":"delta-minus"),
+   const tone=d>0?"gain":d<0?"loss":"even";
+   const row=el("article",undefined,"score score-"+tone), scale=el("div",undefined,"score-scale");
+   scale.setAttribute("aria-hidden","true");
+   const from=100*s.baseline/s.total,to=100*s.candidate/s.total;
+   const space=el("span",undefined,"score-span");
+   space.style.left=Math.min(from,to)+"%";space.style.width=Math.abs(from-to)+"%";
+   const old=el("span",undefined,"score-old"),next=el("span",undefined,"score-new");
+   old.style.left=from+"%";next.style.left=to+"%";scale.append(space,old,next);
+   const count=el("p",s.baseline+" before, "+s.candidate+" after, out of "+s.total);
+   row.append(el("h4",s.name),el("strong",(d>0?"+":"")+d.toFixed(2), "score-delta"),
+    el("span","percentage points","score-unit"),scale,count,
     el("p",link?"Checkpoint hashes match the atlas.":"Not joined to these checkpoint bytes."));
    return row;
  });
