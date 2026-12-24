@@ -42,3 +42,18 @@ node --check switchyard/web/app.js
 The checked-in demo can be regenerated with `python -m switchyard demo --out /tmp/Switchyard.html` and compared byte-for-byte. Contributions should use synthetic fixtures and preserve the scoring and replay trust boundaries.
 
 MIT licensed.
+
+## Run a training recipe
+
+Switchyard can preview and execute a trusted local Python recipe across pretraining, post-training, and reinforcement learning. The first example runs an actual small CPU gradient and contextual-bandit exercise. It is not Cedar, a production trainer, or evidence of practical continual learning.
+
+```sh
+python -m switchyard doctor
+python -m switchyard train examples/training.json --out out/first
+python -m switchyard train examples/training.json --out out/first --execute
+python -m switchyard diagnose out/first
+python -m switchyard run-report out/first --out out/training.html
+python -m switchyard atlas out/first/pretrain/checkpoint.safetensors out/first/rl/checkpoint.safetensors --top 20
+```
+
+See the [training and monitoring contract](docs/training.md), including the Windows CUDA guard and how to map local video timestamps. Agent-facing commands produce JSON; run reports work with a keyboard and screen reader, without a server.

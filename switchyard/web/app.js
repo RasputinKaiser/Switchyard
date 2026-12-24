@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id), arms=["left","right","hold"];
 const ink={left:"#98ecc6",right:"#f0bc78",hold:"#a1b6cd"}, dash={left:"",right:"7 5",hold:"2 5"};
 let current, timepoints=[], index=0, timer=null, page=0, selected=null, imported=false;
+let timeMap=null, mediaUrl=null;
 const mono=/^[0-9a-f]{64}$/, maxBytes=16*1024*1024;
 const whole=n=>Number.isSafeInteger(n)&&n>=0, finite=n=>typeof n==="number"&&Number.isFinite(n);
 function el(name,text,cl){const x=document.createElement(name); if(text!==undefined)x.textContent=text; if(cl)x.className=cl; return x;}
@@ -39,7 +40,7 @@ function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textCo
 function alertStatus(message){$("app-status").hidden=!message;$("app-status").textContent=message||"";}
 function metric(a,b){const m=el("div",undefined,"metric");m.append(el("span",a),el("strong",b));return m;}
 function load(d){
- current=verifyStructure(d); stop(); index=0;page=0;selected=null;
+ current=verifyStructure(d); timeMap=null; stop(); index=0;page=0;selected=null;
  const r=d.replay;
  timepoints=[...new Set(arms.flatMap(a=>r.traces[a].frames.map(f=>f.tick)))].sort((a,b)=>a-b);
  $("scenario").textContent=r.scenario;
@@ -56,6 +57,7 @@ function lastAt(trace,tick){
 }
 function renderMotion(){
  const r=current.replay, now=timepoints[index], group=$("drawing");
+ syncVideo(now);
  $("scrub").value=String(index);$("scrub").setAttribute("aria-valuetext","Tick "+now);
  $("tick-label").textContent="T+"+String(now).padStart(2,"0");
  $("prev").disabled=index===0; $("next").disabled=index===timepoints.length-1;
@@ -171,5 +173,43 @@ $("import-file").addEventListener("change",async()=>{
  const d=verifyStructure(JSON.parse(await file.text()));imported=true;load(d);
  alertStatus("Local import loaded. The source receipt should still be checked with the CLI.");
  }catch(err){alertStatus("Import rejected: "+err.message);}finally{$("import-file").value="";}
+});
+function syncVideo(tick){
+ const v=$("evidence-video"), seconds=timeMap?.get(tick);
+ if(!mediaUrl||!timeMap){$("video-status").textContent="Choose both a clip and a timing map.";return;}
+ if(!finite(seconds)){$("video-status").textContent="No exact video timestamp for tick "+tick+".";return;}
+ if(!finite(v.duration)){$("video-status").textContent="Waiting for clip duration.";return;}
+ if(seconds>v.duration){$("video-status").textContent="This timestamp is outside the clip.";return;}
+ if(Math.abs(v.currentTime-seconds)>.04)v.currentTime=seconds;
+ $("video-status").textContent="Tick "+tick+" · "+seconds.toFixed(2)+" s in the local clip.";
+}
+$("video-file").addEventListener("change",()=>{
+ const f=$("video-file").files[0],v=$("evidence-video");
+ if(!f)return;
+ if(!/\.(mp4|webm)$/i.test(f.name)){$("video-status").textContent="Use an MP4 or WebM file.";return;}
+ if(mediaUrl)URL.revokeObjectURL(mediaUrl);
+ mediaUrl=URL.createObjectURL(f);v.src=mediaUrl;v.hidden=false;
+ syncVideo(timepoints[index]);
+});
+$("evidence-video").addEventListener("loadedmetadata",()=>syncVideo(timepoints[index]));
+$("evidence-video").addEventListener("error",()=>{$("video-status").textContent="This browser could not read the local clip.";});
+$("timing-file").addEventListener("change",async()=>{
+ const f=$("timing-file").files[0];
+ if(!f)return;
+ try{
+  if(f.size>1024*1024)throw Error("timing map exceeds 1 MiB");
+  const d=JSON.parse(await f.text()),m=new Map();
+  if(d.schema!=="switchyard.video/v1"||d.source!==current.replay.source||
+     d.initial_state!==current.replay.initial_state||!Array.isArray(d.points))throw Error("timing map does not belong to this replay");
+  const allowed=new Set(timepoints);let previous=-1,lastTick=-1;
+  for(const p of d.points){
+   if(!allowed.has(p.tick)||p.tick<=lastTick||!finite(p.seconds)||p.seconds<0||p.seconds<previous)
+    throw Error("invalid, reversed, or duplicate timing point");
+   m.set(p.tick,p.seconds);previous=p.seconds;lastTick=p.tick;
+  }
+  if(!m.size)throw Error("no timing points");
+  timeMap=m;syncVideo(timepoints[index]);
+ }catch(e){timeMap=null;$("video-status").textContent="Timing map rejected: "+e.message+".";}
+ finally{$("timing-file").value="";}
 });
 try{load(JSON.parse($("bundle-data").textContent));}catch(err){alertStatus("Report could not be loaded: "+err.message);}

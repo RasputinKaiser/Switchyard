@@ -1,0 +1,33 @@
+{
+  "schema": "switchyard.pipeline/v1",
+  "architecture": "tiny four-state transition model",
+  "device": "cpu",
+  "seed": 2026,
+  "dataset_sha256": "ab5e815cd38ca8b41807871f3d237a112704a5708689dc5d6f5fbadc66269c86",
+  "stages": [
+    {
+      "kind": "pretrain",
+      "args": [
+        "-m",
+        "switchyard.train_demo"
+      ],
+      "seconds": 10
+    },
+    {
+      "kind": "posttrain",
+      "args": [
+        "-m",
+        "switchyard.train_demo"
+      ],
+      "seconds": 10
+    },
+    {
+      "kind": "rl",
+      "args": [
+        "-m",
+        "switchyard.train_demo"
+      ],
+      "seconds": 10
+    }
+  ]
+}

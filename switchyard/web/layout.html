@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark"><title>Switchyard · Replay &amp; Weight Atlas</title>
 <style>/* SWITCHYARD_STYLES */</style>
 </head>
@@ -32,6 +32,12 @@
 <label><input type="checkbox" data-arm="hold" checked><span class="swatch hold"></span>Hold</label></div>
 <div class="transport"><button id="play" type="button" class="button primary">Play</button><button id="prev" type="button" class="button icon" aria-label="Previous recorded tick">‹</button><button id="next" type="button" class="button icon" aria-label="Next recorded tick">›</button><label class="sr" for="scrub">Recorded tick</label><input id="scrub" type="range" min="0" max="0" value="0"><label class="sr" for="speed">Playback speed</label><select id="speed"><option value="1">1×</option><option value="2">2×</option><option value=".5">0.5×</option></select></div>
 <p class="foot">This is a schematic of recorded positions, not game footage. Between samples the last observation stays on screen.</p>
+<details class="raw"><summary>Review video evidence</summary>
+<p>Choose a local clip and a timing map. Exact matches jump to that part of the clip; missing times stay unlinked.</p>
+<div class="media-fields"><label>Video file <input id="video-file" type="file" accept="video/mp4,video/webm"></label>
+<label>Timing map <input id="timing-file" type="file" accept=".json,application/json"></label></div>
+<p id="video-status" role="status">No clip or timing map selected.</p>
+<video id="evidence-video" controls playsinline preload="metadata" hidden></video></details>
 </article>
 <aside class="panel arms-panel" aria-labelledby="arm-title"><div class="panel-head"><div><span class="small">MATCHED FORK</span><h3 id="arm-title">Branch outcomes</h3></div></div><div id="arms"></div><details class="raw"><summary>Inspect recorded frames</summary><div id="frame-data"></div></details></aside>
 </div>
