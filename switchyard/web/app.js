@@ -55,7 +55,7 @@ function load(d){
  $("scrub").max=String(timepoints.length-1);$("scrub").value="0";
  $("summary").replaceChildren(metric("Replay arms","3 / 3"),metric("Shared start frames",r.prefix_frames),metric("Reached goal without new contact",r.successful_branches.length+" / 2"),metric("Compared tensors",d.atlas?.tensors.length??"Not loaded"));
  $("filter").value="";$("only-changed").checked=false;$("sort").value="delta";
- renderMotion();renderAtlas();renderWeightDistribution(d.atlas);renderScoring();renderProvenance();renderOutlook();
+ renderSignalPlate();renderMotion();renderAtlas();renderWeightDistribution(d.atlas);renderScoring();renderProvenance();renderOutlook();
 }
 function lastAt(trace,tick){
  let lo=0,hi=trace.length;
@@ -392,7 +392,7 @@ function renderNative(){
    const w=p[arm],v=f[arm], card=el("article",undefined,"native-card");
    card.dataset.route=arm;
    const head=el("div",undefined,"native-card-head"), result=el("span",w.passed?"Goal reached":"Did not clear","mini-status");
-   result.dataset.state=w.passed?"pass":"fail";
+   result.dataset.state=w.passed?"pass":"fail";result.prepend(signalMark(result.dataset.state));
    head.append(el("h3",labels[arm]),result);
    const visual=el("figure",undefined,"native-image");
    if(v.image){const img=el("img");img.src=v.image;img.alt=labels[arm]+" camera still at "+niceStage(f.stage)+". "+v.contacts+" blocked movement ticks so far.";visual.append(img);visual.append(el("figcaption","Recorded camera still · "+niceStage(f.stage)));}
@@ -419,7 +419,7 @@ function loadNative(d){
  $("evidence-tag").textContent="SCRIPTED GAME CAPTURES";
  $("recorded-board").hidden=true;$("native-board").hidden=false;$("reset-demo").hidden=false;
  document.querySelector(".findings").hidden=true;
- renderNative();renderDeskReview();renderNativeLedger();
+ renderSignalPlate();renderNative();renderDeskReview();renderNativeLedger();
  if(location.hash!=="#replay")location.hash="replay";else showSection();
 }
 function renderNativeLedger(){
@@ -434,7 +434,7 @@ function renderNativeLedger(){
  ].flatMap(([k,v])=>[el("dt",k),el("dd",v)]));
 }
 function setNative(i){nativeIndex=Math.min(currentPair().frames.length-1,Math.max(0,i));renderNative();}
-$("native-pair").addEventListener("change",()=>{nativePairIndex=Number($("native-pair").value);setNative(0);renderNativeLedger();});
+$("native-pair").addEventListener("change",()=>{nativePairIndex=Number($("native-pair").value);setNative(0);renderSignalPlate();renderNativeLedger();});
 $("native-scrub").addEventListener("input",()=>setNative(Number($("native-scrub").value)));
 $("native-back").addEventListener("click",()=>setNative(nativeIndex-1));
 $("native-next").addEventListener("click",()=>setNative(nativeIndex+1));
@@ -452,7 +452,7 @@ function safeChecks(s){
 function ticket(title,detail,status=null){
  const q=el("article",undefined,"ticket"), l=el("div");
  l.append(el("h4",title),el("p",detail));
- if(status){const badge=el("span",({pass:"Pass",fail:"Failed",missing:"Missing",warn:"Check",info:"Info"})[status]||"Info","mini-status");badge.dataset.state=status;q.append(l,badge);}
+ if(status){const badge=el("span",({pass:"Pass",fail:"Failed",missing:"Missing",warn:"Check",info:"Info"})[status]||"Info","mini-status");badge.dataset.state=status;badge.prepend(signalMark(status==="pass"||status==="fail"?status:"check"));q.append(l,badge);}
  else q.append(l);
  return q;
 }
@@ -503,6 +503,50 @@ function routeImport(d){
 }
 
 function hideSyntheticAtlas(hide){document.querySelector("#atlas .atlas-grid").hidden=hide;$("atlas-empty").hidden=!hide;}
+function signalMark(kind){
+ const g=svg("svg",{viewBox:"0 0 24 24","aria-hidden":"true",class:"signal-glyph"});
+ const style={stroke:"currentColor","stroke-width":1.65,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"};
+ if(kind==="pass")g.append(svg("circle",{cx:12,cy:12,r:8.5,...style}),svg("path",{d:"m8.5 12 2.2 2.2 4.8-5",...style}));
+ else if(kind==="fail")g.append(svg("path",{d:"M5 5h14v14H5zM9 9l6 6m0-6-6 6",...style}));
+ else if(kind==="hold")g.append(svg("path",{d:"m12 3 9 9-9 9-9-9 9-9zM10 9v6m4-6v6",...style}));
+ else g.append(svg("path",{d:"m12 3 9 9-9 9-9-9 9-9zM12 8v5m0 3h.01",...style}));
+ return g;
+}
+function renderSignalPlate(){
+ const active=nativeData?currentPair():null;
+ const graph=$("signal-graph"), notes=$("signal-list");
+ let rows;
+ if(active){
+  rows=Object.entries(labels).map(([key,label])=>({label,outcome:active[key].passed?"Clear":active[key].contact_ticks>0?"Blocked":"Short",kind:active[key].passed?"pass":"fail"}));
+ }else{
+  rows=[...arms].map(k=>{
+   const r=current.replay.traces[k],good=r.completed&&r.post_contacts===0;
+   return {label:cap(k),outcome:k==="hold"?"Control":good?"Clear":r.post_contacts>0?"Contact":"Short",kind:k==="hold"?"hold":good?"pass":"fail"};
+  });
+ }
+ const plate=[];
+ for(let x=12;x<=348;x+=21)plate.push(svg("path",{d:"M"+x+" 0V112",stroke:"#45685f","stroke-opacity":.31,fill:"none"}));
+ const middle=56;
+ plate.push(svg("path",{d:"M24 56H98",stroke:"#d8d0a6","stroke-width":8,"stroke-linecap":"round",fill:"none"}));
+ plate.push(svg("path",{d:"M24 56H98",stroke:"#344a3f","stroke-width":2,"stroke-linecap":"round",fill:"none"}));
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i],y=rows.length===2?[31,81][i]:[20,56,92][i];
+  const tone={pass:"#99dfbd",fail:"#ffc1a3",hold:"#e9cd83"}[row.kind],curve="M98 "+middle+"C142 "+middle+" 146 "+y+" 182 "+y+"H311";
+  plate.push(svg("path",{d:curve,stroke:tone,"stroke-width":6,"stroke-linecap":"round",fill:"none","stroke-opacity":.48}));
+  plate.push(svg("path",{d:curve,stroke:tone,"stroke-width":2.2,"stroke-linecap":"round",fill:"none","stroke-dasharray":i===1?"6 4":i===2?"1 5":""}));
+  const shape=signalMark(row.kind);
+  shape.setAttribute("x","307");shape.setAttribute("y",String(y-14));shape.setAttribute("width","28");shape.setAttribute("height","28");shape.style.color=tone;
+  plate.push(shape);
+ }
+ plate.push(svg("circle",{cx:98,cy:56,r:8,stroke:"#e2c884",fill:"#263e34","stroke-width":2}),svg("circle",{cx:98,cy:56,r:2.8,fill:"#e2c884"}));
+ graph.replaceChildren(...plate);
+ notes.replaceChildren(...rows.map(r=>{
+   const n=el("div",undefined,"signal-entry");n.dataset.outcome=r.kind;
+   n.append(signalMark(r.kind),el("span",r.label),el("b",r.outcome));return n;
+ }));
+ $("signal-caption").textContent=active?"Selected layout · scripted evidence":"Example run · synthetic evidence";
+}
+
 function renderContactTape(p,idx){
  const g=$("native-contact-chart"),width=620,x0=43,x1=598,y0=103,y1=19;
  const max=Math.max(1,...Object.keys(labels).map(k=>p[k].contact_ticks));
