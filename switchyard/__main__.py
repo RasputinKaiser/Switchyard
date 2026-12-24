@@ -6,7 +6,9 @@ from pathlib import Path
 from .atlas import compare
 from .replay import audit, read_receipt
 from .report import bundle, render
-from .pipeline import doctor, pipeline, read_plan
+from .pipeline import doctor, pipeline, preflight, read_plan, recipe_fingerprint
+from .replay import need, sha
+from .review import review
 from .run_report import make_run_report
 
 def main(argv=None):
@@ -27,11 +29,21 @@ def main(argv=None):
     s.add_argument("--top",type=int,help="return only the top N relative tensor changes")
     q = sub.add_parser("doctor",help="inspect local runtime, disk and NVIDIA telemetry without launching training")
     q.add_argument("--path",type=Path,default=Path("."))
+    q = sub.add_parser("preflight",help="check a recipe without launching processes or writing output")
+    q.add_argument("plan",type=Path)
+    q.add_argument("--out",type=Path,required=True)
+    q.add_argument("--windows-guard",type=Path)
+    q = sub.add_parser("review",help="view a read-only checkpoint review decision")
+    q.add_argument("receipt",type=Path)
+    q.add_argument("--baseline",type=Path)
+    q.add_argument("--candidate",type=Path)
+    q.add_argument("--policy",type=Path)
     q = sub.add_parser("train",help="preview or execute a trusted local pipeline recipe")
     q.add_argument("plan",type=Path)
     q.add_argument("--out",type=Path,default=Path("out/run"))
     q.add_argument("--execute",action="store_true",help="actually run trusted local Python stages")
     q.add_argument("--windows-guard",type=Path)
+    q.add_argument("--expect-recipe-sha256",help="require the reviewed recipe fingerprint before execution")
     for name in ("diagnose","stop"):
         q=sub.add_parser(name)
         q.add_argument("directory",type=Path)
@@ -42,8 +54,16 @@ def main(argv=None):
     try:
         if args.op == "doctor":
             print(json.dumps(doctor(args.path),indent=2))
+        elif args.op == "preflight":
+            print(json.dumps(preflight(read_plan(args.plan),args.out,args.windows_guard),indent=2,allow_nan=False))
+        elif args.op == "review":
+            print(json.dumps(review(args.receipt,args.baseline,args.candidate,args.policy),indent=2,allow_nan=False))
         elif args.op == "train":
-            result=pipeline(read_plan(args.plan),args.out,args.execute,args.windows_guard)
+            plan = read_plan(args.plan)
+            if args.expect_recipe_sha256:
+                expected = sha(args.expect_recipe_sha256,"expected recipe")
+                need(recipe_fingerprint(plan)==expected,"recipe changed after preflight; review it again")
+            result=pipeline(plan,args.out,args.execute,args.windows_guard)
             print(json.dumps(result,indent=2,allow_nan=False))
             if result["status"] in ("failed","stopped"):return 1
         elif args.op == "run-report":

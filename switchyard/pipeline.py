@@ -1,6 +1,7 @@
 """Run trusted, opt-in Python recipes with local checkpoints and machine-readable evidence."""
 import contextlib
 import datetime as dt
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -14,9 +15,12 @@ from .replay import need, read_receipt, sha, string
 
 STAGES=("pretrain","posttrain","rl")
 RESERVE=25.6
+CPU_RESERVE=1.0
 
 def read_plan(path):
-    d=read_receipt(path)
+    return validate_plan(read_receipt(path))
+
+def validate_plan(d):
     need(isinstance(d,dict) and d.get("schema")=="switchyard.pipeline/v1","invalid pipeline schema")
     string(d.get("architecture"),"architecture")
     sha(d.get("dataset_sha256"),"dataset")
@@ -31,6 +35,53 @@ def read_plan(path):
              all(isinstance(a,str) and 0<len(a)<=2048 and chr(0) not in a for a in argv),"invalid argv")
         need(type(s.get("seconds")) is int and 1<=s["seconds"]<=3600,"invalid stage timeout")
     return d
+
+def recipe_fingerprint(plan):
+    raw = json.dumps(plan, ensure_ascii=True, sort_keys=True, separators=(",",":"), allow_nan=False)
+    return hashlib.sha256(raw.encode("ascii")).hexdigest()
+
+
+def preflight(plan, output, guard=None):
+    """Read-only view for both a person and an agent. Never invokes a runner or GPU guard."""
+    plan = validate_plan(plan)
+    output = Path(output)
+    checks = []
+    def row(id, label, status, detail):
+        checks.append(dict(id=id,label=label,status=status,detail=detail))
+    row("recipe","Recipe integrity","pass","The recipe defines pretraining, post-training and RL with stage time limits.")
+    parent = output.parent
+    fresh = not os.path.lexists(output) and parent.is_dir()
+    row("output","Fresh output folder","pass" if fresh else "fail",
+        "An unused output name in an existing folder." if fresh else
+        "Choose an unused output name inside an existing folder.")
+    reserve = RESERVE if plan["device"]=="cuda" else CPU_RESERVE
+    free = shutil.disk_usage(parent).free/2**30 if parent.is_dir() else None
+    row("disk","Disk headroom","missing" if free is None else "pass" if free >= reserve else "fail",
+        "Disk space is unknown without an existing output parent." if free is None else
+        f"{free:.2f} GiB available; preview reserve is {reserve:g} GiB.")
+    live = plan["device"]=="cuda"
+    if live:
+        windows = sys.platform=="win32"
+        guard_exists = bool(guard and Path(guard).is_file() and Path(guard).suffix.lower()==".ps1")
+        telemetry = bool(shutil.which("nvidia-smi"))
+        row("runtime","CUDA runtime","pass" if windows and telemetry else "fail",
+            "Windows and NVIDIA tooling are present." if windows and telemetry else
+            "The CUDA runner needs Windows and NVIDIA tooling.")
+        budget_fits = sum(s["seconds"] for s in plan["stages"])+20 <= 1800
+        row("gpu_window","GPU window","pass" if budget_fits else "fail",
+            "Stage deadlines fit the supported window." if budget_fits else
+            "Total stage deadlines plus startup margin exceed the 30-minute GPU guard.")
+        row("workload_guard","GPU workload guard","missing" if guard_exists else "fail",
+            "The local guard is present; it must still pass under the GPU lease on launch." if guard_exists else
+            "A trusted local .ps1 workload guard is required.")
+    else:
+        row("runtime","CPU runtime","pass","CPU launch hides CUDA devices from the stages.")
+    return dict(schema="switchyard.preflight/v1",status="preview",ready=all(c["status"]=="pass" for c in checks),
+                device=plan["device"],architecture=plan["architecture"],recipe_sha256=recipe_fingerprint(plan),
+                processes_started=0,free_gib=free,checks=checks,requires_live_guard=live,
+                stages=[dict(kind=s["kind"],seconds=s["seconds"]) for s in plan["stages"]],
+                note="Preview starts no processes and writes no output. It does not authorize a launch.")
+
 
 def doctor(path):
     row=dict(platform=sys.platform,python=sys.version.split()[0],free_gib=shutil.disk_usage(path).free/2**30,
@@ -95,9 +146,19 @@ def digest_checkpoint(path):
 def write_json(path,d):
     t=path.with_suffix(".new")
     t.write_text(json.dumps(d,indent=2,allow_nan=False)+"\n",encoding="utf-8")
-    t.replace(path)
+    # Windows readers can briefly hold the previous receipt open across refresh.
+    # Keep the last good receipt until an atomic replacement succeeds.
+    for attempt in range(12):
+        try:
+            t.replace(path)
+            break
+        except PermissionError as exc:
+            if getattr(exc,"winerror",None) not in (5,32,33) or attempt==11:
+                raise
+            time.sleep(.025*(attempt+1))
 
 def pipeline(d,root,execute=False,guard=None):
+    d=validate_plan(d)
     if not execute:
         return dict(status="preview",device=d["device"],architecture=d["architecture"],
                     stages=list(STAGES),processes_started=0)
@@ -105,7 +166,7 @@ def pipeline(d,root,execute=False,guard=None):
     root.mkdir(exist_ok=False)
     start=time.monotonic()
     run=dict(schema="switchyard.run/v1",status="running",architecture=d["architecture"],seed=d["seed"],
-             device=d["device"],dataset_sha256=d["dataset_sha256"],stages=[])
+             device=d["device"],dataset_sha256=d["dataset_sha256"],recipe_sha256=recipe_fingerprint(d),stages=[])
     def event(kind,**fields):
         e=dict(event=kind,utc=dt.datetime.now(dt.timezone.utc).isoformat(),elapsed_seconds=round(time.monotonic()-start,6),**fields)
         with (root/"events.jsonl").open("a",encoding="utf-8") as f:f.write(json.dumps(e,allow_nan=False)+"\n")
@@ -116,12 +177,15 @@ def pipeline(d,root,execute=False,guard=None):
     try:
         with lease(d["device"]):
             if d["device"]=="cuda":
-                event("gpu_preflight",snapshot=check_cuda(guard,root,sum(x["seconds"] for x in d["stages"])+20))
+                budget=sum(x["seconds"] for x in d["stages"])+20
+                need(budget<=1800,"stage deadlines exceed the 30-minute GPU guard")
+                event("gpu_preflight",snapshot=check_cuda(guard,root,budget))
             for i,s in enumerate(d["stages"]):
                 k=s["kind"]
                 left=sum(x["seconds"] for x in d["stages"][i:])+15
                 need(not (root/"STOP").exists(),"operator requested stop")
                 if d["device"]=="cuda": check_cuda(guard,root,left)
+                else: need(shutil.disk_usage(root).free/2**30>=CPU_RESERVE,"below 1 GiB CPU free-space reserve")
                 step=root/k;step.mkdir()
                 r=dict(kind=k,status="running",input_checkpoint_sha256=input_sha)
                 run["stages"].append(r);event("stage_started",stage=k)
@@ -147,6 +211,8 @@ def pipeline(d,root,execute=False,guard=None):
                                 if now>=sample:
                                     snap=check_cuda(guard,root,max(1,int(deadline-now))) if d["device"]=="cuda" else {
                                            "free_gib":shutil.disk_usage(root).free/2**30}
+                                    need(d["device"]!="cpu" or snap["free_gib"]>=CPU_RESERVE,
+                                         "below 1 GiB CPU free-space reserve")
                                     event("resource_sample",stage=k,snapshot=snap)
                                     sample=now+15
                                 try:proc.wait(timeout=.15)

@@ -19,7 +19,7 @@ class ReportTests(unittest.TestCase):
         r["scenario"] = "</script><script>unexpected()</script>"
         out = self.p/"preview.html"
         render(bundle(audit(r),None),out)
-        s = out.read_text()
+        s = out.read_text(encoding="utf-8")
         self.assertNotIn("<script>unexpected()",s)
         self.assertIn(r"\u003c/script>",s)
         self.assertIn("connect-src 'none'",s)

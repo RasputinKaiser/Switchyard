@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; media-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Switchyard · Replay &amp; Weight Atlas</title>
 <style>*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:dark}body{margin:0;background:#0b1219;color:#edf3eb;font:15px/1.55 system-ui,-apple-system,sans-serif}svg{display:block}a{color:inherit;text-decoration:none}a:hover{color:#9bf3cd}button,input,select{font:inherit}button,select,input[type=checkbox],input[type=range]{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #9bf3cd;outline-offset:4px}input{accent-color:#92eac5}::selection{background:#93e9c3;color:#081711}.shell{width:min(1350px,calc(100% - 72px));margin:auto}.mast{border-bottom:1px solid #24323d;background:#0d1720}.mast-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:74px}.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.04em;font-weight:750}.brand svg{width:40px;height:40px;color:#96edc5}.brand-sub,.small,.section-n,.tick{font:600 10px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em;color:#8da5b6}.brand-sub{display:block;letter-spacing:.16em}.mast nav{display:flex;gap:30px;color:#b5c3cc;font-weight:600}.button,select,input[type=search]{padding:8px 12px;border:1px solid #344957;border-radius:8px;color:#ecf1eb;background:#14222d;min-height:39px}.button:hover:not([disabled]){background:#1e3341;border-color:#73baaa}.button[disabled]{opacity:.42;cursor:default}.button span{margin-left:4px}.button.primary{background:#9af0c9;border-color:#9af0c9;color:#11251e;font-weight:760;min-width:70px}.button.primary:hover{background:#bcffe4;color:#11251e}.button.icon{font-size:22px;line-height:1;padding:0 13px}.skip{position:fixed;top:-100px;left:15px;background:#9bf3cd;color:#14211c;padding:9px;z-index:10}.skip:focus{top:8px}.topline,.section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.topline{padding:40px 0 23px}.topline h1{font-size:clamp(35px,4.4vw,62px);line-height:1;letter-spacing:-.063em;margin:0 0 13px;font-weight:730}.topline p,.section-heading p{margin:0;color:#aebfcb}.tag{border:1px solid #635539;border-radius:999px;padding:7px 13px;color:#f9d797;background:#292319;white-space:nowrap;font:600 11px ui-monospace,monospace;letter-spacing:.06em}.notice{border-left:3px solid #f1c078;padding:9px 13px;background:#27251f;color:#f9daa3}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#2d3d49;border:1px solid #2d3d49;border-radius:12px;overflow:hidden}.metric{background:#121e27;padding:15px 18px;min-height:89px}.metric strong{display:block;font-size:25px;letter-spacing:-.04em;line-height:1.25;color:#a3f1d4;margin-top:5px}.metric span{color:#b1c2ce;font-size:12px}.section{margin-top:38px;scroll-margin-top:16px}.section-heading{margin-bottom:13px}.section-heading h2{font-size:28px;line-height:1.2;letter-spacing:-.035em;margin:0 0 4px}.section-n{white-space:nowrap}.replay-grid,.atlas-grid{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(280px,1fr);gap:14px;align-items:start}.panel{border:1px solid #2d3e49;background:#101b24;border-radius:13px;min-width:0;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 18px 13px}.panel-head h3{margin:3px 0 0;color:#eaf1eb;font-size:18px;letter-spacing:-.025em}.tick{background:#182833;border:1px solid #304652;border-radius:7px;padding:6px 9px;color:#b6dfd3;white-space:nowrap}.route-panel svg{width:100%;height:auto;padding:0 10px}.legend,.transport,.filters,.pages{display:flex;align-items:center;gap:10px}.legend,.transport{padding:0 18px 13px}.legend label,.checked{display:inline-flex;align-items:center;gap:5px;color:#b4c5ce;font-size:13px}.swatch{height:3px;width:14px;display:inline-block}.left{background:#98ecc6}.right{background:#f0bc78}.hold{background:#a1b6cd}.transport input[type=range]{flex:1;min-width:48px}.foot{color:#9db1bf;font-size:12px;padding:0 18px 14px;margin:0}.arm{margin:0 14px 10px;border:1px solid #2d3e49;border-left:3px solid var(--accent);border-radius:9px;padding:11px 12px;background:#131f28}.arm-title{display:flex;justify-content:space-between;gap:8px}.arm-title strong{font-size:16px}.arm p{margin:2px 0;font-size:12px;color:#abbeca}.arm small{font-size:11px;color:var(--accent)}.raw{margin:14px;color:#b4c5ce;font-size:13px}.raw summary{cursor:pointer}.raw ul{padding-left:19px}.filters{padding:0 17px 12px;flex-wrap:wrap}.filters input[type=search]{max-width:100%;width:235px}.table-wrap{overflow:auto;max-height:448px}.table-wrap th{position:sticky;top:0;background:#15232e;z-index:1}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:11px 13px;border-top:1px solid #293b49;vertical-align:top}th{color:#b7c9d3;white-space:nowrap}td{color:#dce9e6}.tensor-button{border:0;padding:0;background:none;text-align:left;color:#a5eccd;font:inherit;font-family:ui-monospace,monospace;overflow-wrap:anywhere;min-width:88px}.tensor-button:hover{text-decoration:underline}tr.selected{background:#182d32}.bar{display:block;background:#243b47;height:4px;margin-top:4px;border-radius:999px;min-width:38px}.bar span{display:block;background:#85e3bc;height:100%;border-radius:inherit}.pages{justify-content:space-between;padding:11px 14px;color:#adbfca;font-size:12px}.pages .button{min-height:32px;padding:4px 9px}.tensor-detail{border-top:1px solid #293b49;padding:11px 15px;color:#b8cdd4;font-size:12px;overflow-wrap:anywhere}.score{margin:0 15px 11px;padding:10px 12px;border:1px solid #2d3d49;border-radius:8px}.score p{margin:4px 0;color:#bdcbd1;font-size:13px}.delta-plus{color:#a1f2cd}.delta-minus{color:#f1c17e}.fingerprint{font:12px ui-monospace,monospace;overflow-wrap:anywhere;color:#acd9ca}.provenance{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;padding:14px 18px;margin:0;color:#bdcdd4}.provenance dt{font-weight:700;color:#edf3eb}.provenance dd{margin:0;overflow-wrap:anywhere}.sr{height:1px;width:1px;position:absolute;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}footer{margin:25px 0;padding:13px 0 24px;border-top:1px solid #2d3e49;font:650 11px ui-monospace,monospace;letter-spacing:.07em;color:#9cbbae}footer span{float:right;color:#a7b5bf;letter-spacing:0}
 @media(max-width:920px){.replay-grid,.atlas-grid{grid-template-columns:1fr}.arms-panel #arms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 12px}.arms-panel .arm{margin:0}.mast nav{gap:14px}.shell{width:calc(100% - 42px)}}
@@ -325,14 +325,132 @@ body:not([data-workspace=replay]) .findings{display:none}
  .routing-desk .track-axis{font:650 11px/1.2 system-ui,sans-serif}
  .routing-desk .legend{padding-bottom:0}.routing-desk .film .raw{margin-block:6px}
 }
+/* Dispatch workroom: route cards, brass status punches and a native capture bench. */
+.routing-desk{--graphite:#182e34;--graphite-2:#29464b;--rail-gold:#f3ca79;--desk-green:#d9ece3;--paper-2:#eee6d3;--fault-red:#80351f;color-scheme:light}
+html:has(body.routing-desk){color-scheme:light}
+.routing-desk :is(button,input,select,summary,textarea,a):focus-visible{outline:3px solid #9e3a20;outline-offset:3px}
+.dispatch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;position:relative;background:#758788;border:1px solid #53666b;margin:0 0 26px;box-shadow:0 13px 22px #3f29121f;border-radius:9px;overflow:hidden}
+.dispatch a{padding:15px clamp(9px,1.8vw,24px);position:relative;display:flex;align-items:center;gap:12px;min-width:0;background:var(--graphite);color:#fff6df;transition:background-color .16s linear}
+.dispatch a:hover,.dispatch a[aria-current=page]{background:var(--graphite-2);color:#fff6df}
+.dispatch a[aria-current=page]:after{position:absolute;inset:auto 12px 0;height:3px;content:"";background:var(--rail-gold)}
+.dispatch a:focus-visible{outline-offset:-5px;outline-color:var(--rail-gold)}
+.dispatch svg{flex:0 0 38px;width:38px;height:38px;padding:7px;border:1px solid #769897;border-radius:50%;color:var(--rail-gold);stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dispatch small,.work-index{font:700 11px/1.35 var(--mono);letter-spacing:.08em;display:block}
+.dispatch small{color:#f2cc8b}
+.dispatch strong{font-size:clamp(14px,1.36vw,20px);line-height:1.22;display:block;letter-spacing:-.028em;margin-top:3px}
+.routing-desk .mast .import{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.routing-desk .mast nav{margin-left:auto}
+.routing-desk .mast .import button{white-space:nowrap}
+.workroom{margin-top:20px;margin-bottom:34px}
+.workroom-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;color:#fff6df;background:var(--graphite);padding:clamp(18px,3.5vw,42px);border-radius:13px 13px 0 0;position:relative;isolation:isolate;overflow:hidden}
+.workroom-top:before{content:"";z-index:-1;position:absolute;inset:0;background:repeating-linear-gradient(140deg,transparent 0 18px,#d4efe115 19px 20px);mask-image:linear-gradient(90deg,transparent 25%,black)}
+.workroom-top h2{margin:.2em 0 .18em;line-height:1.04;letter-spacing:-.052em;font-size:clamp(29px,5vw,58px);max-width:20ch}
+.workroom-top p{margin:0;max-width:58ch;color:#fff6df}
+.workroom-top .work-index{color:#f3ca79}
+.stamp{padding:8px 11px;color:#1e342b;background:#f6d791;border:2px dashed #6c4629;font:750 12px/1.25 var(--mono);white-space:nowrap;transform:rotate(2deg);margin-top:5px}
+.workroom-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start;gap:1px;background:#b0a189;border:1px solid #ae9d83;border-top:0;border-radius:0 0 12px 12px;overflow:hidden}
+.paper{background:#fff9eb;min-width:0;height:100%}
+.paper.evidence-slip{background:#f0e7d2}
+.paper-head,.ticket,.paper-foot{padding:14px clamp(13px,2vw,26px)}
+.paper-head,.ticket{border-bottom:1px solid #bbb098}
+.paper-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.paper-head h3,.ticket h4,.native-card h3{font-size:19px;letter-spacing:-.028em;margin:0;line-height:1.2}
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:11px;align-items:start}
+.ticket p,.paper-foot p{color:#504237;margin:.25em 0 0;overflow-wrap:anywhere}
+.ticket h4{font-size:16px}
+.mini-status{display:inline-block;border:1px solid #8a7965;background:#efe5d2;color:#4e3227;border-radius:3px;padding:4px 6px;min-width:47px;text-align:center;font:700 11px/1.2 var(--mono);width:fit-content}
+.mini-status[data-state=pass]{background:#dcebdc;border-color:#86a18c;color:#1d4b38}
+.mini-status[data-state=fail]{background:#f6ded3;border-color:#ae897c;color:#752e21}
+.mini-status[data-state=missing]{background:#f9e4ba;color:#683e13}
+.paper-foot{display:grid;gap:9px}
+.paper-foot button{justify-self:start}
+.paper-foot label{display:grid;gap:4px;max-width:300px;font-weight:680}
+.paper-foot summary{cursor:pointer;font-weight:740}
+.paper-foot details>summary{padding:3px 0}
+.paper-foot pre{background:#e8ddc7;color:#352821;margin:7px 0 0;padding:12px;border-left:3px solid #807159;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper-foot .foot{padding:0;margin:0}
+.native-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:13px 16px 9px}
+.native-toolbar label{display:grid;gap:3px;font-weight:730;min-width:0}
+.native-toolbar select{max-width:100%;min-width:0}
+.native-toolbar button,.native-time .button{min-height:44px}
+.native-scope{display:block;background:#ede1c7;border-left:3px solid #876242;color:#49362b;margin:0 16px 15px;padding:9px 12px}
+.native-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-inline:16px}
+.native-card{--rail:#28634d;background:#f6edda;border:1px solid #b3a182;border-top:4px solid var(--rail);min-width:0}
+.native-card[data-route=late]{--rail:#97341f}
+.native-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px}
+.native-image{margin:0;border-top:1px solid #b6a487}
+.native-image img,.native-map{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#ede2ca}
+.native-image img{object-fit:contain;background:#243b3c}
+.native-image figcaption{padding:4px 9px;background:#263b3d;color:#fff6df;font-size:12px}
+.native-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.native-counts .metric{background:none;padding:8px 10px;min-height:0}
+.native-counts .metric span{color:#584539;display:block}
+.native-counts .metric strong{color:#342620;font-size:20px}
+.native-time{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:13px 16px}
+.native-time label{display:flex;align-items:center;gap:10px}
+.native-time input{min-width:0;flex:1;min-height:32px;accent-color:#2c594c}
+.native-time output{font:750 12px/1.3 var(--mono);min-width:clamp(76px,19vw,145px);color:#473426}
+.native-raw{margin:0 16px 14px;border-top:1px solid #b7a98d;padding-block:7px}
+.native-raw summary{cursor:pointer;font-weight:700}
+.native-raw .provenance{padding:7px 0}
+.routing-desk[data-workspace=review] .topline,.routing-desk[data-workspace=train] .topline{display:none}
+.routing-desk[data-workspace=review] .dispatch,.routing-desk[data-workspace=train] .dispatch,.routing-desk[data-workspace=atlas] .dispatch,.routing-desk[data-workspace=evidence] .dispatch{margin-top:21px}
+@media(max-width:620px){
+ .dispatch{margin-bottom:17px}
+ .dispatch a{flex-direction:column;align-items:flex-start;gap:6px;padding:8px 9px 11px}
+ .dispatch svg{width:28px;height:28px;flex-basis:28px;padding:4px}
+ .dispatch small{font-size:9px;letter-spacing:.015em}
+ .dispatch strong{font-size:13px}
+ .workroom-grid{grid-template-columns:1fr}
+ .workroom-top{gap:12px}
+ .workroom-top h2{font-size:28px}
+ .stamp{font-size:10px;white-space:normal;max-width:78px}
+ .native-deck{padding-inline:9px;gap:6px}
+ .native-toolbar,.native-time,.native-scope,.native-raw{margin-inline:9px}
+ .native-card-head{align-items:start;flex-direction:column;padding:7px}
+ .native-card h3{font-size:15px}
+ .native-counts .metric{padding:5px 7px}
+ .native-counts .metric strong{font-size:15px}
+ .native-image figcaption{font-size:10px;padding:4px 6px}
+}
+@media(prefers-reduced-motion:reduce){.dispatch a{transition:none}}
+
+.contact-tape{margin:12px 16px 0;border:1px solid #8ea69a;border-radius:8px;background:#e6eee1;padding:10px 12px;color:#1e3c31}
+.tape-chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tape-chart-head h3{font-size:16px;letter-spacing:-.025em;margin:0}
+.tape-chart-head p,.contact-tape figcaption{font-size:12px;line-height:1.35;color:#385449;margin:2px 0 0}
+.tape-key{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;color:#324e44;font-size:11px;font-weight:700}
+.tape-key span{white-space:nowrap;display:flex;align-items:center;gap:4px}
+.tape-key span::before{content:"";width:16px;border-top:2px solid #235747}
+.tape-key .late-key::before{border-top:2px dashed #8d3927}
+.contact-tape svg{display:block;width:100%;height:auto;max-height:150px}
+.control-live{background:#e6eee2;border-bottom:1px solid #9aaa94}
+.control-live .local-consent{display:flex;align-items:center;max-width:none;gap:6px;color:#2e443a}
+.local-consent input{width:20px;height:20px;accent-color:#245846}
+.local-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.routing-desk .local-buttons .primary{background:#244e40;color:#fff9e6;border-color:#244e40}
+.stage-progress ol{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;gap:8px;padding:0;margin:0}
+.stage-chip{min-width:0;display:grid;gap:1px;border-top:3px solid #8e9787;background:#f6f6e9;padding:7px;color:#364339}
+.stage-chip[data-state=complete]{border-color:#317556}.stage-chip[data-state=running]{border-color:#b28334}.stage-chip[data-state=failed]{border-color:#a54831}
+.stage-chip span,.stage-chip small{font:700 10px/1.35 var(--mono)}
+.stage-chip strong{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+#desk-live-status{font-weight:735;color:#25473b}
+@media(max-width:620px){.contact-tape{margin-inline:9px;padding:7px}.tape-chart-head p,.contact-tape figcaption{font-size:11px}}
+
+.routing-desk #native-board :is(.native-toolbar label,.native-card-head h3,.native-raw summary){color:#392c22}
+.routing-desk .workroom-top h2:focus{outline:3px solid #f6cb77}
+.weight-distribution{background:#e5ede2;border:1px solid #a2b3a2;border-radius:8px;padding:12px;margin:0 15px 11px;color:#233e34}
+.weight-distribution svg:not(.chart-emblem){width:100%;height:auto;max-height:150px}
+.weight-distribution figcaption{font-size:12px;color:#3e5248}
+.weight-distribution .chart-emblem{width:27px;height:27px;padding:3px;border:1px solid #9aab9d;border-radius:4px;fill:none;stroke:#245746;stroke-width:1.6;stroke-linecap:round;flex:none}
 </style>
 </head>
 <body class="routing-desk">
 <a class="skip" href="#main">Skip to experiment</a>
 <header class="mast"><div class="shell mast-inner">
 <a href="#main" class="brand" aria-label="Switchyard home"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="currentColor"/><path d="M10 29h8V11h12M18 20h7l5 5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="29" r="2" fill="currentColor"/><circle cx="30" cy="11" r="2" fill="currentColor"/><circle cx="30" cy="25" r="2" fill="currentColor"/></svg><span>Switchyard</span></a>
-<nav aria-label="Workbench"><a href="#replay" data-view="replay" aria-current="page"><span aria-hidden="true">01</span> Replay</a><a href="#atlas" data-view="atlas"><span aria-hidden="true">02</span> Weight Atlas</a><a href="#evidence" data-view="evidence"><span aria-hidden="true">03</span> Evidence</a></nav>
-<div class="import"><button id="import-btn" type="button" class="button">Import bundle <span aria-hidden="true">＋</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+<nav aria-label="Workbench"><a href="#replay" data-view="replay" aria-current="page"><span aria-hidden="true">01</span> Replay</a><a href="#atlas" data-view="atlas"><span aria-hidden="true">04</span> Weight Atlas</a><a href="#evidence" data-view="evidence"><span aria-hidden="true">05</span> Evidence</a></nav>
+<div class="import"><button id="reset-demo" hidden type="button" class="button">Use example</button><button id="import-btn" type="button" class="button">Import bundle <span aria-hidden="true">＋</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main class="shell" id="main">
 <section class="topline" aria-labelledby="scenario">
@@ -340,10 +458,28 @@ body:not([data-workspace=replay]) .findings{display:none}
 <h1 id="scenario">Switchyard</h1><p class="subline">Compare three decisions made from the same starting point.</p></div>
 
 </section>
+<nav class="dispatch" aria-label="Review workflow">
+<a href="#replay" data-desk="replay"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h6l3 5 7 5m-16 2h6l3-5 7-5"/><circle cx="20" cy="16" r="2"/><circle cx="20" cy="8" r="2"/></svg><span><small>01 · REPLAY</small><strong>Find the split</strong></span></a>
+<a href="#review" data-desk="review"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 9h6m-6 4h6m-6 4h3"/></svg><span><small>02 · CHECKPOINT</small><strong>Review the evidence</strong></span></a>
+<a href="#train" data-desk="train"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18h18M5 14h3l3-8 3 8h5M3 3v15"/></svg><span><small>03 · TRAINING</small><strong>Prepare a run</strong></span></a>
+</nav>
 <p id="app-status" class="notice" role="status" hidden></p>
 <section id="replay" class="section film" aria-labelledby="replay-title">
 <div class="section-heading"><div><h2 id="replay-title">Where the paths split</h2></div><span id="evidence-tag" class="tag">Loading</span></div>
-<div class="replay-grid">
+<div id="native-board" hidden>
+  <div class="native-toolbar"><label for="native-pair">Layout <select id="native-pair"></select></label><button type="button" class="button" id="native-difference">First contact difference</button><button type="button" class="button" id="native-plan">Save comparison plan</button></div>
+  <p class="native-scope" id="native-scope"></p>
+  <div class="native-deck" id="native-traces"></div>
+<figure class="contact-tape" aria-labelledby="tape-title">
+<div class="tape-chart-head"><div><h3 id="tape-title">Where contact accumulates</h3><p>Both routes use the same scale, aligned by stage.</p></div>
+<div class="tape-key" aria-hidden="true"><span class="early-key">Early</span><span class="late-key">Late</span></div></div>
+<svg id="native-contact-chart" viewBox="0 0 620 142" role="img"></svg>
+<figcaption id="native-contact-caption"></figcaption>
+</figure>
+  <div class="native-time"><button type="button" class="button" id="native-back" aria-label="Previous comparison stage">←</button><label for="native-scrub"><output id="native-stage" for="native-scrub"></output><input type="range" min="0" value="0" id="native-scrub"></label><button type="button" class="button" id="native-next" aria-label="Next comparison stage">→</button></div>
+  <details class="native-raw"><summary>Position, contact and sensor receipts</summary><div id="native-raw"></div></details>
+</div>
+<div class="replay-grid" id="recorded-board">
 <article class="panel route-panel" aria-labelledby="route-title">
 <div class="panel-head"><div><h3 id="route-title">Route comparison</h3></div><output id="tick-label" class="tick">T+00</output></div>
 <div class="track-axis" aria-hidden="true"><span>Longitudinal position</span><span>Toward goal →</span></div><div class="spectra" aria-label="Separate replay tracks">
@@ -379,9 +515,35 @@ body:not([data-workspace=replay]) .findings{display:none}
 <details class="guide"><summary>First time? Start here</summary>
 <ol><li>Play the replay or step to the point where the paths split.</li><li>Open Weight Atlas to compare the checkpoints and scores.</li><li>Use Evidence to check what we matched and what we still don’t know.</li></ol></details>
 </div>
+<section id="review" class="section workroom" aria-labelledby="review-title" hidden>
+  <div class="workroom-top"><div><p class="work-index">02 &nbsp; / &nbsp; CHECKPOINT DESK</p><h2 id="review-title">Should this checkpoint move forward?</h2><p>Separate measured gains from safety, retention, and evidence gaps.</p></div><span id="review-state" class="stamp">HOLD</span></div>
+  <div class="workroom-grid">
+    <article class="paper"><div class="paper-head"><h3>Decision record</h3><span class="work-index">Read only</span></div><div id="review-checks" class="ticket-list"></div><div class="paper-foot"><label for="review-choice">My decision <select id="review-choice"><option value="keep_current">Keep current checkpoint</option><option value="request_evidence">Request more evidence</option><option value="queue_human_review">Queue human review</option></select></label><button type="button" id="save-review" class="button">Save decision record</button><p id="review-note" class="foot">Saving a record does not change the active checkpoint.</p></div></article>
+    <aside class="paper evidence-slip"><div class="paper-head"><h3>Measured results</h3></div><div id="review-results" class="ticket-list"></div><details class="paper-foot"><summary>Bring in a CLI review</summary><p>Import a Switchyard review JSON using the top bar. Verify it against the original receipt before changing any checkpoint.</p></details></aside>
+  </div>
+</section>
+<section id="train" class="section workroom" aria-labelledby="train-title" hidden>
+  <div class="workroom-top"><div><p class="work-index">03 &nbsp; / &nbsp; TRAINING DESK</p><h2 id="train-title">Plan a run before using the GPU.</h2><p id="train-scope">One recipe for the browser and the CLI. This offline report never starts a process.</p></div><span id="train-state" class="stamp">PREVIEW</span></div>
+  <div class="workroom-grid">
+    <article class="paper"><div class="paper-head"><h3>Run recipe</h3><span class="work-index">Local execution only</span></div>
+      <div id="train-stages" class="ticket-list"></div>
+<div id="local-control" class="paper-foot control-live" hidden>
+<p id="local-armed-note"></p><label class="local-consent"><input id="desk-confirm" type="checkbox"> I reviewed this local recipe and want it to run.</label>
+<div class="local-buttons"><button type="button" id="desk-launch" class="button primary" disabled>Start pinned run</button>
+<button type="button" id="desk-stop" class="button" disabled>Stop run</button></div>
+<p id="desk-live-status" role="status">Waiting for local run state.</p>
+<div id="desk-run-stages" class="stage-progress" aria-label="Training stage progress"></div>
+</div>
+      <div class="paper-foot"><button type="button" id="save-recipe" class="button">Download CPU example</button>
+      <details open><summary>Run a local preflight</summary><p>From the Switchyard checkout, put the downloaded file in the current directory and use:</p><pre id="train-command">python -m switchyard preflight switchyard-cpu-example.json --out out/example-run | Set-Content -Encoding utf8 switchyard-preflight.json</pre><p id="train-note" class="foot">Import the CLI’s preflight JSON to check hardware and disk. Run only recipes you trust.</p></details></div></article>
+    <aside class="paper evidence-slip"><div class="paper-head"><h3>Readiness &amp; logs</h3></div><div id="train-checks" class="ticket-list"></div><div class="paper-foot"><p>Keep stdout, stderr and checkpoints in the local run folder.</p><pre>python -m switchyard diagnose out/example-run
+python -m switchyard stop out/example-run</pre></div></aside>
+  </div>
+</section>
 <section class="section" id="atlas" aria-labelledby="atlas-title">
 <div class="section-heading"><div><h2 id="atlas-title">Weight Atlas</h2><p>Inspect changes without modifying a checkpoint.</p></div></div>
-<div class="atlas-grid"><article class="panel atlas-panel"><div class="panel-head"><div><h3>Checkpoint delta</h3></div><span id="atlas-count" class="tick">0 tensors</span></div>
+<p class="notice" id="atlas-empty" hidden>No checkpoint is attached to this native comparison. Use the example to explore Weight Atlas.</p><div class="atlas-grid"><article class="panel atlas-panel"><div class="panel-head"><div><h3>Checkpoint delta</h3></div><span id="atlas-count" class="tick">0 tensors</span></div>
+<figure id="weight-distribution" class="weight-distribution" aria-labelledby="distribution-title"><div class="tape-chart-head"><div><h3 id="distribution-title">How far the weights moved</h3><p>Relative L2 change across tensors with a comparable baseline.</p></div><svg class="chart-emblem" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-4m4 4V8m4 8V5m4 11v-6"/></svg></div><svg id="weight-chart" viewBox="0 0 600 144" role="img"></svg><figcaption id="weight-distribution-caption"></figcaption></figure>
 <div class="filters"><label><span class="sr">Filter tensors by name</span><input id="filter" type="search" placeholder="Filter tensor names"></label><label><span class="sr">Sort tensor rows</span><select id="sort"><option value="delta">Largest relative change</option><option value="name">Name</option><option value="cosine">Lowest cosine</option></select></label><label class="checked"><input id="only-changed" type="checkbox">Changed only</label></div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Checkpoint tensor comparison"><table><thead><tr><th scope="col">Tensor</th><th scope="col"><abbr title="L2 distance relative to the baseline tensor norm">Relative change</abbr></th><th scope="col"><abbr title="Cosine similarity: 1 means the same direction">Similarity</abbr></th><th scope="col">Status</th></tr></thead><tbody id="tensors"></tbody></table></div>
 <div class="pages"><button class="button" id="page-prev" type="button">Previous</button><span id="page-label"></span><button class="button" id="page-next" type="button">Next</button></div>
@@ -391,6 +553,7 @@ body:not([data-workspace=replay]) .findings{display:none}
 <section id="evidence" class="section" aria-labelledby="evidence-title"><div class="section-heading"><div><h2 id="evidence-title">Evidence ledger</h2><p>Check what this report can and cannot establish.</p></div></div><article class="panel"><dl id="provenance" class="provenance"></dl></article></section>
 <footer>SWITCHYARD <span>Local report · No account or network needed</span></footer>
 </main>
+<script id="desk-session" type="application/json">null</script>
 <script id="bundle-data" type="application/json">{"schema":"switchyard.bundle/v1","replay":{"schema":"switchyard.audit/v1","scenario":"Loading yard / left bypass","evidence":"synthetic","source":"2e90a82e511933a3364aa79a5a636539871fd34182a92f25ffa156364164b330","initial_state":"24d6a778fb032a44d39b5d6fc58e11d459a424d4fdcd9f07118c3047f9d3e040","qualified":true,"branch_tick":20,"prefix_frames":3,"successful_branches":["left"],"traces":{"left":{"frames":[{"tick":0,"x":0,"z":0,"view":"6e143b90cc0ec712aa8431c503b1ee4d34d6e4d224dda795e324a9e6bc467e63","action":"observe","contacts":0},{"tick":10,"x":0,"z":-1,"view":"875bfbae6b442515138f4131e7500632ed4cdea71ddb9ad7976ee1ce1ab5f876","action":"advance","contacts":0},{"tick":20,"x":0,"z":-1,"view":"39634848573ec6221f2e7682aaa66a9703d1845de9bfb8021999bd85d0644892","action":"probe","contacts":1},{"tick":30,"x":-1,"z":-1,"view":"177c053b669b05b65a49f9954522dd616a889e77c938beecd228b7ee24e9d9bc","action":"left","contacts":1},{"tick":40,"x":-1,"z":-2.8,"view":"0d5783754d2fc1365e299887cb0a87e528571d51dcc92ea72f18fca096653894","action":"advance","contacts":1},{"tick":50,"x":0,"z":-2.8,"view":"f9e968860151e325c0038335b49c22b9dc53d3b17c38d4bc5cfdc42a6874c9e9","action":"recenter","contacts":1}],"completed":true,"post_contacts":0},"right":{"frames":[{"tick":0,"x":0,"z":0,"view":"6e143b90cc0ec712aa8431c503b1ee4d34d6e4d224dda795e324a9e6bc467e63","action":"observe","contacts":0},{"tick":10,"x":0,"z":-1,"view":"875bfbae6b442515138f4131e7500632ed4cdea71ddb9ad7976ee1ce1ab5f876","action":"advance","contacts":0},{"tick":20,"x":0,"z":-1,"view":"39634848573ec6221f2e7682aaa66a9703d1845de9bfb8021999bd85d0644892","action":"probe","contacts":1},{"tick":30,"x":1,"z":-1,"view":"3bf1b6c8f03085d2cc88b0e85087b328070958257be20112f6a73eb54eacd309","action":"right","contacts":1},{"tick":40,"x":1,"z":-1.4,"view":"c24a03df05109b81a1823e6426f7bd8d6f757e9cdad2d1df3703214b437baf72","action":"advance","contacts":4},{"tick":50,"x":1,"z":-1.4,"view":"df93e8dbd575197f27a7c2e5248ab488693642a33e043da062c1bf5e3b3a1a05","action":"stop","contacts":4}],"completed":false,"post_contacts":3},"hold":{"frames":[{"tick":0,"x":0,"z":0,"view":"6e143b90cc0ec712aa8431c503b1ee4d34d6e4d224dda795e324a9e6bc467e63","action":"observe","contacts":0},{"tick":10,"x":0,"z":-1,"view":"875bfbae6b442515138f4131e7500632ed4cdea71ddb9ad7976ee1ce1ab5f876","action":"advance","contacts":0},{"tick":20,"x":0,"z":-1,"view":"39634848573ec6221f2e7682aaa66a9703d1845de9bfb8021999bd85d0644892","action":"probe","contacts":1},{"tick":30,"x":0,"z":-1,"view":"dfb86ab8ad59180d764ff04acc792c5194155f2001aaa2126fe5b62844bb998e","action":"hold","contacts":1},{"tick":50,"x":0,"z":-1,"view":"885a4e912ced14780e4eff1a6dac5216a1b1e2584f7946a19b674c3726d88598","action":"hold","contacts":1}],"completed":false,"post_contacts":0}},"scores":[{"name":"New recovery skill","total":24,"baseline":9,"candidate":15,"split":"e2d2edfcbfaf25346924539d1cabf9261f4aebd3909235be8e2069178ba4747b","baseline_checkpoint":"f4a87589b03f80b57c4491806213b43c8379cb5e5af4905e1f97a4c7dfdcc4f1","candidate_checkpoint":"9d51a3dd2df29f58153e0ab94bd9eb0b69f9a3b8de78d04764e4440f5163634b","delta_pp":25.0},{"name":"Earlier return skill","total":24,"baseline":22,"candidate":21,"split":"9982f8e6016f2a61926fe4ded766606bed62b9630b46eac331b2f6c9ff9da4cb","baseline_checkpoint":"f4a87589b03f80b57c4491806213b43c8379cb5e5af4905e1f97a4c7dfdcc4f1","candidate_checkpoint":"9d51a3dd2df29f58153e0ab94bd9eb0b69f9a3b8de78d04764e4440f5163634b","delta_pp":-4.166666666666667}]},"atlas":{"schema":"switchyard.atlas/v1","baseline_checkpoint":"f4a87589b03f80b57c4491806213b43c8379cb5e5af4905e1f97a4c7dfdcc4f1","candidate_checkpoint":"9d51a3dd2df29f58153e0ab94bd9eb0b69f9a3b8de78d04764e4440f5163634b","tensors":[{"name":"encoder.weight","shape":[4],"baseline_dtype":"F32","candidate_dtype":"F32","status":"unchanged","parameters":4,"changed":0,"l2":0.0,"relative_l2":0.0,"cosine":1.0,"max_abs_delta":0.0},{"name":"recovery.weight","shape":[4],"baseline_dtype":"F32","candidate_dtype":"F32","status":"changed","parameters":4,"changed":4,"l2":0.8660254158289038,"relative_l2":1.581138816733067,"cosine":0.3960590201415392,"max_abs_delta":0.7000000104308128},{"name":"return.weight","shape":[4],"baseline_dtype":"F32","candidate_dtype":"F32","status":"changed","parameters":4,"changed":3,"l2":0.024494892317797973,"relative_l2":0.1224744597639782,"cosine":0.9943788223748564,"max_abs_delta":0.019999995827674866}]},"score_matches":[true,true]}</script>
 <script>"use strict";
 const $=id=>document.getElementById(id), arms=["left","right","hold"];
@@ -398,7 +561,7 @@ const ink={left:"#70d3b6",right:"#ffac90",hold:"#ffdf7f"},
  rails={left:"#10654f",right:"#9b351e",hold:"#775000"}, dash={left:"",right:"7 5",hold:"2 5"};
 let current, timepoints=[], index=0, timer=null, page=0, selected=null, imported=false;
 let timeMap=null, mediaUrl=null, bounds=null;
-const mono=/^[0-9a-f]{64}$/, maxBytes=16*1024*1024;
+const mono=/^[0-9a-f]{64}$/, maxBytes=22*1024*1024;
 const whole=n=>Number.isSafeInteger(n)&&n>=0, finite=n=>typeof n==="number"&&Number.isFinite(n);
 function el(name,text,cl){const x=document.createElement(name); if(text!==undefined)x.textContent=text; if(cl)x.className=cl; return x;}
 function svg(name,attrs,label){const x=document.createElementNS("http://www.w3.org/2000/svg",name); for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v)); if(label)x.textContent=label; return x;}
@@ -435,7 +598,7 @@ function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textCo
 function alertStatus(message){$("app-status").hidden=!message;$("app-status").textContent=message||"";}
 function metric(a,b){const m=el("div",undefined,"metric");m.append(el("span",a),el("strong",b));return m;}
 function load(d){
- current=verifyStructure(d); timeMap=null; stop(); index=0;page=0;selected=null;
+ current=verifyStructure(d); timeMap=null; if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null;$("evidence-video").removeAttribute("src");$("evidence-video").hidden=true;} stop(); index=0;page=0;selected=null;
  const r=d.replay;
  timepoints=[...new Set(arms.flatMap(a=>r.traces[a].frames.map(f=>f.tick)))].sort((a,b)=>a-b);
  if(r.evidence==="synthetic"&&!imported)index=timepoints.length-1;
@@ -449,7 +612,7 @@ function load(d){
  $("scrub").max=String(timepoints.length-1);$("scrub").value="0";
  $("summary").replaceChildren(metric("Replay arms","3 / 3"),metric("Shared start frames",r.prefix_frames),metric("Reached goal without new contact",r.successful_branches.length+" / 2"),metric("Compared tensors",d.atlas?.tensors.length??"Not loaded"));
  $("filter").value="";$("only-changed").checked=false;$("sort").value="delta";
- renderMotion();renderAtlas();renderScoring();renderProvenance();renderOutlook();
+ renderMotion();renderAtlas();renderWeightDistribution(d.atlas);renderScoring();renderProvenance();renderOutlook();
 }
 function lastAt(trace,tick){
  let lo=0,hi=trace.length;
@@ -531,6 +694,30 @@ function renderMotion(){
  const list=el("ul");list.append(...descriptions);$("frame-data").replaceChildren(list);
 }
 function pretty(x){return finite(x)?x.toLocaleString("en-US",{maximumSignificantDigits:4}):"—";}
+function renderWeightDistribution(a){
+ const container=$("weight-distribution");
+ container.hidden=!a;
+ if(!a)return;
+ const bins=[{label:"No change",n:0},{label:"<1%",n:0},{label:"1–5%",n:0},{label:"5–20%",n:0},{label:"20% +",n:0}];
+ let excluded=0;
+ for(const t of a.tensors){
+  const n=t.relative_l2;
+  if(!finite(n)||n<0){excluded++;continue;}
+  bins[n===0?0:n<.01?1:n<.05?2:n<.2?3:4].n++;
+ }
+ const max=Math.max(1,...bins.map(b=>b.n)),g=$("weight-chart"),base=107;
+ g.replaceChildren(svg("path",{d:"M19 107H581",stroke:"#80958a","stroke-width":1}));
+ bins.forEach((v,i)=>{
+  const x=65+i*117, h=78*v.n/max;
+  if(h)g.append(svg("rect",{x:x-26,y:base-h,width:52,height:h,rx:3,fill:i===0?"#829b91":"#286454"}));
+  g.append(svg("text",{x,y:base-h-6,"text-anchor":"middle","font-size":13,fill:"#1d3d35","font-family":"system-ui"},String(v.n)),
+   svg("text",{x,y:130,"text-anchor":"middle","font-size":14,fill:"#1d3d35","font-family":"system-ui"},v.label));
+ });
+ const summary=bins.map(v=>v.label+": "+v.n).join("; ");
+ g.setAttribute("aria-label","Distribution of relative change. "+summary);
+ $("weight-distribution-caption").textContent=(a.tensors.length-excluded)+" comparable tensors. "+excluded+" excluded. Movement does not imply better behavior.";
+}
+
 function renderAtlas(){
  const a=current.atlas, q=$("filter").value.trim().toLowerCase(), order=$("sort").value, changed=$("only-changed").checked;
  const rows=(a?.tensors??[]).filter(t=>t.name.toLowerCase().includes(q)&&(!changed||t.status==="changed"));
@@ -610,15 +797,17 @@ function renderOutlook(){
 }
 function showSection(moveFocus=false){
  const id=location.hash.slice(1);
- const chosen=["replay","atlas","evidence"].includes(id)?id:"replay";
+ const chosen=scopes.includes(id)?id:"replay";
  document.body.dataset.workspace=chosen;
- for(const name of ["replay","atlas","evidence"])$(name).hidden=name!==chosen;
+ for(const name of scopes)$(name).hidden=name!==chosen;
  for(const a of document.querySelectorAll(".mast nav [data-view]")){
   if(a.dataset.view===chosen)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
  }
- if(chosen==="replay")renderMotion();
+ if(chosen==="replay"){if(nativeData)renderNative();else renderMotion();}
  else stop();
+ for(const link of document.querySelectorAll("[data-desk]")){if(link.dataset.desk===chosen)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");}
+ if(chosen==="atlas"&&nativeData)hideSyntheticAtlas(true);else hideSyntheticAtlas(false);
  if(chosen!=="replay")window.scrollTo({top:0,behavior:"instant"});
  if(moveFocus){
   const h=$(id==="main"?"scenario":chosen+"-title");
@@ -627,7 +816,7 @@ function showSection(moveFocus=false){
 }
 window.addEventListener("hashchange",()=>{if(current)showSection(true);});
 if(typeof ResizeObserver==="function"){
- const observer=new ResizeObserver(()=>{if(current&&!$("replay").hidden)renderMotion();});
+ const observer=new ResizeObserver(()=>{if(current&&!nativeData&&!$("replay").hidden)renderMotion();});
  observer.observe($("route"));
 }
 function move(n){index=Math.max(0,Math.min(n,timepoints.length-1));renderMotion();}
@@ -649,9 +838,8 @@ $("page-next").addEventListener("click",()=>{page++;renderAtlas();});
 $("import-btn").addEventListener("click",()=>$("import-file").click());
 $("import-file").addEventListener("change",async()=>{
  const file=$("import-file").files[0];if(!file)return;
- try{if(file.size>maxBytes)throw Error("A bundle must be at most 16 MiB.");
- const d=verifyStructure(JSON.parse(await file.text()));imported=true;load(d);
- alertStatus("Local import loaded. The source receipt should still be checked with the CLI.");
+ try{if(file.size>maxBytes)throw Error("A bundle must be at most 22 MiB.");
+ alertStatus(routeImport(JSON.parse((await file.text()).trim())));
  }catch(err){alertStatus("Import rejected: "+err.message);}finally{$("import-file").value="";}
 });
 function syncVideo(tick){
@@ -692,7 +880,266 @@ $("timing-file").addEventListener("change",async()=>{
  }catch(e){timeMap=null;$("video-status").textContent="Timing map rejected: "+e.message+".";}
  finally{$("timing-file").value="";}
 });
-try{load(JSON.parse($("bundle-data").textContent));showSection();}catch(err){alertStatus("Report could not be loaded: "+err.message);}
+/* Routing desk workflow. Reports stay offline and never execute imported commands. */
+const demoBundle=JSON.parse($("bundle-data").textContent);
+let nativeData=null,nativeIndex=0,nativePairIndex=0,reviewData=null,preflightData=null;
+const scopes=["replay","review","train","atlas","evidence"];
+const labels={early:"Early turn",late:"Late turn"};
+function requireDesk(test,message){if(!test)throw Error(message);}
+const smallText=(s,n=240)=>typeof s==="string"&&s.length>0&&s.length<=n;
+const bounded=(x,max=1000000)=>finite(x)&&Math.abs(x)<=max;
+function verifyNative(d){
+ requireDesk(d?.schema==="switchyard.native-comparison/v1"&&d.comparison?.forkable===false&&d.comparison?.learned===false&&
+    d.comparison?.plan_only===true&&Array.isArray(d.pairs)&&d.pairs.length>0&&d.pairs.length<=16,"Expected an independently matched, plan-only native comparison.");
+ let keys=new Set();
+ for(const p of d.pairs){
+   requireDesk(smallText(p.id,80)&&!keys.has(p.id)&&smallText(p.title)&&Array.isArray(p.frames)&&p.frames.length>1&&p.frames.length<=200,"Invalid comparison layout or stages.");
+   keys.add(p.id);
+   for(const k of Object.keys(labels)){
+    const s=p[k];requireDesk(typeof s?.passed==="boolean"&&whole(s.contact_ticks)&&bounded(s.goal_error_m)&&s.goal_error_m>=0&&(!s.passed||s.contact_ticks===0),"Invalid native outcome.");
+    let prev=-1;
+    for(const f of p.frames){
+     const a=f[k];requireDesk(smallText(f.stage,80)&&a&&bounded(a.x)&&bounded(a.z)&&whole(a.contacts)&&a.contacts>=prev&&a.contacts<=s.contact_ticks,"Invalid native position or contact history.");
+     prev=a.contacts;
+     if(a.image!==undefined&&a.image!==null)requireDesk(typeof a.image==="string"&&a.image.length<=4000000&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(a.image),"Unsupported embedded image.");
+    }
+    requireDesk(prev===s.contact_ticks,"The last native frame disagrees with the outcome.");
+   }
+ }
+ return d;
+}
+function saveJSON(name,data){
+ const blob=new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"});
+ const url=URL.createObjectURL(blob), a=el("a");
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const fmtMeters=m=>m.toFixed(3)+" m";
+const niceStage=s=>s.replace(/[-_]/g," ").replace(/^./,c=>c.toUpperCase());
+function nativePlot(p,arm,idx){
+ const points=p.frames.map(f=>[f[arm].x,f[arm].z]);
+ const spans=p.frames.flatMap(f=>Object.keys(labels).map(k=>[f[k].x,f[k].z]));
+ const xs=spans.map(f=>f[0]),zs=spans.map(f=>f[1]);
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+ const scale=Math.min(205/Math.max(.4,Math.max(...xs)-Math.min(...xs)),160/Math.max(.4,Math.max(...zs)-Math.min(...zs)));
+ const pt=([x,z])=>[160+(x-cx)*scale,111+(z-cz)*scale];
+ const path=list=>list.map((x,i)=>(i?"L":"M")+pt(x).map(v=>v.toFixed(2)).join(" ")).join(" ");
+ const g=svg("svg",{viewBox:"0 0 320 225","aria-hidden":"true","class":"native-map"});
+ for(let x=25;x<=295;x+=27)g.append(svg("path",{d:"M"+x+" 17V208",stroke:"#d4c9b2",fill:"none"}));
+ for(let y=17;y<=206;y+=27)g.append(svg("path",{d:"M25 "+y+"H295",stroke:"#d4c9b2",fill:"none"}));
+ const color=arm==="early"?"#23574b":"#9c3c29";
+ g.append(svg("path",{d:path(points),stroke:color,"stroke-opacity":.35,"stroke-width":3,fill:"none","stroke-dasharray":"5 6"}),
+  svg("path",{d:path(points.slice(0,idx+1)),stroke:color,"stroke-width":4,fill:"none","stroke-dasharray":arm==="late"?"8 5":""}));
+ const [x,y]=pt(points[idx]);
+ g.append(svg("circle",{cx:x,cy:y,r:8,fill:color,stroke:"#fff8e9","stroke-width":2}));
+ return g;
+}
+function currentPair(){return nativeData.pairs[nativePairIndex];}
+function firstDifference(p){
+ if(!p)return -1;
+ return p.frames.findIndex(f=>f.early.contacts!==f.late.contacts);
+}
+function renderNative(){
+ const p=currentPair(),f=p.frames[nativeIndex], range=$("native-scrub");
+ range.max=p.frames.length-1;range.value=nativeIndex;range.setAttribute("aria-valuetext",niceStage(f.stage));
+ $("native-stage").textContent=niceStage(f.stage)+" · "+(nativeIndex+1)+" / "+p.frames.length;
+ $("native-back").disabled=nativeIndex===0;$("native-next").disabled=nativeIndex===p.frames.length-1;
+ $("native-difference").disabled=firstDifference(p)<0;
+ const cards=[];
+ for(const arm of Object.keys(labels)){
+   const w=p[arm],v=f[arm], card=el("article",undefined,"native-card");
+   card.dataset.route=arm;
+   const head=el("div",undefined,"native-card-head"), result=el("span",w.passed?"Goal reached":"Did not clear","mini-status");
+   result.dataset.state=w.passed?"pass":"fail";
+   head.append(el("h3",labels[arm]),result);
+   const visual=el("figure",undefined,"native-image");
+   if(v.image){const img=el("img");img.src=v.image;img.alt=labels[arm]+" camera still at "+niceStage(f.stage)+". "+v.contacts+" blocked movement ticks so far.";visual.append(img);visual.append(el("figcaption","Recorded camera still · "+niceStage(f.stage)));}
+   else {visual.append(nativePlot(p,arm,nativeIndex),el("figcaption","Measured route · no camera still included for this stage"));}
+   const counts=el("div",undefined,"native-counts");
+   counts.append(metric("Blocked ticks so far",v.contacts),metric("Final gap",fmtMeters(w.goal_error_m)));
+   card.append(head,visual,counts);cards.push(card);
+ }
+ $("native-traces").replaceChildren(...cards);renderContactTape(p,nativeIndex);
+ const dl=el("dl",undefined,"provenance");
+ for(const k of Object.keys(labels)){
+  const a=f[k];dl.append(el("dt",labels[k]),el("dd","X "+fmtMeters(a.x)+", Z "+fmtMeters(a.z)+", "+a.contacts+" blocked ticks. "+(exactId(a.image_sha256)?"Image SHA-256: "+a.image_sha256:"No image digest attached.")));
+ }
+ if(exactId(p.audit_sha256))dl.append(el("dt","Independent audit digest"),el("dd",p.audit_sha256,"fingerprint"));
+ $("native-raw").replaceChildren(dl);
+}
+function loadNative(d){
+ const validated=verifyNative(d);
+ nativeData=validated;nativeIndex=0;nativePairIndex=0;reviewData=null;stop();
+ $("native-pair").replaceChildren(...d.pairs.map((p,i)=>{const o=el("option",p.title);o.value=String(i);return o;}));
+ $("native-scope").textContent="Independently captured routes matched within tolerance. No restorable save or learned policy is included.";
+ $("scenario").textContent="Native route comparisons";
+ document.querySelector(".subline").textContent="Compare physical outcomes before asking a model to choose.";
+ $("evidence-tag").textContent="SCRIPTED GAME CAPTURES";
+ $("recorded-board").hidden=true;$("native-board").hidden=false;$("reset-demo").hidden=false;
+ document.querySelector(".findings").hidden=true;
+ renderNative();renderDeskReview();renderNativeLedger();
+ if(location.hash!=="#replay")location.hash="replay";else showSection();
+}
+function renderNativeLedger(){
+ const p=currentPair();
+ $("provenance").replaceChildren(...[
+ ["Evidence type","Independent native game captures, staged scripted actions"],
+ ["Start comparison","Matched within pose and depth tolerances. Not a byte-identical restore."],
+ ["Replay media","Recorded stills at the named stages, not continuous video."],
+ ["Rerun capability","Plan only. No executable save or unrestricted command was imported."],
+ ["Checkpoint decision","No learned policy or checkpoint comparison in this bundle."],
+ ["Selected native audit",exactId(p.audit_sha256)?p.audit_sha256:"No digest attached"]
+ ].flatMap(([k,v])=>[el("dt",k),el("dd",v)]));
+}
+function setNative(i){nativeIndex=Math.min(currentPair().frames.length-1,Math.max(0,i));renderNative();}
+$("native-pair").addEventListener("change",()=>{nativePairIndex=Number($("native-pair").value);setNative(0);renderNativeLedger();});
+$("native-scrub").addEventListener("input",()=>setNative(Number($("native-scrub").value)));
+$("native-back").addEventListener("click",()=>setNative(nativeIndex-1));
+$("native-next").addEventListener("click",()=>setNative(nativeIndex+1));
+$("native-difference").addEventListener("click",()=>{setNative(firstDifference(currentPair()));$("native-scrub").focus({preventScroll:true});});
+$("native-plan").addEventListener("click",()=>{
+ const p=currentPair(),f=p.frames[nativeIndex];
+ saveJSON("switchyard-rerun-plan.json",{schema:"switchyard.comparison-plan/v1",kind:"plan-only",layout:p.id,audit_sha256:p.audit_sha256??null,inspection_stage:f.stage,
+   contrast:{early:p.early.lane_ticks??null,late:p.late.lane_ticks??null},restore_verified:false,processes_started:0,requirement:"Supply the original local harness and independently verified start state before any rerun."});
+ alertStatus("Saved a plan. No game or training process was started.");
+});
+function safeChecks(s){
+ requireDesk(Array.isArray(s)&&s.length<=40&&s.every(c=>smallText(c.label,120)&&["pass","fail","missing","warn","info"].includes(c.status)&&smallText(c.detail,480)),"Invalid checklist.");
+ return s;
+}
+function ticket(title,detail,status=null){
+ const q=el("article",undefined,"ticket"), l=el("div");
+ l.append(el("h4",title),el("p",detail));
+ if(status){const badge=el("span",({pass:"Pass",fail:"Failed",missing:"Missing",warn:"Check",info:"Info"})[status]||"Info","mini-status");badge.dataset.state=status;q.append(l,badge);}
+ else q.append(l);
+ return q;
+}
+function verifyReview(d){
+ requireDesk(d?.schema==="switchyard.review/v1"&&["hold","needs_evidence","ready_for_review"].includes(d.decision)&&d.can_promote===false&&Array.isArray(d.results)&&d.results.length<=40&&d.results.every(m=>smallText(m.name,120)&&whole(m.baseline)&&whole(m.candidate)&&whole(m.total)&&m.total>0&&m.baseline<=m.total&&m.candidate<=m.total&&bounded(m.delta_pp,100)),"Invalid review file.");
+ safeChecks(d.checks);return d;
+}
+function renderDeskReview(){
+ const d=reviewData;
+ $("review-state").textContent=({ready_for_review:"REVIEW",needs_evidence:"NEEDS EVIDENCE",hold:"HOLD"})[d?.decision]??"HOLD";
+ const checks=d?d.checks:[{label:"Checkpoint evidence",detail:nativeData?"This is scripted evidence, not a comparison of learned weights.":"This is a synthetic example. It cannot justify promotion.",status:"missing"},{label:"Retention and safety",detail:"Import a matched review to check old skills and new regressions.",status:"missing"}];
+ $("review-checks").replaceChildren(...checks.map(c=>ticket(c.label,c.detail,c.status)));
+ const rows=d?.results??[];
+ $("review-results").replaceChildren(...(rows.length?rows.map(m=>ticket(m.name,m.baseline+" → "+m.candidate+" of "+m.total+" · "+(m.delta_pp>0?"+":"")+m.delta_pp.toFixed(1)+" pp",m.status)):[ticket("No evaluation imported","The default checkpoint stays in place.")]));
+}
+$("save-review").addEventListener("click",()=>{
+ const selection=$("review-choice").value;
+ saveJSON("switchyard-decision.json",{schema:"switchyard.decision/v1",operator_choice:selection,can_promote:false,applied:false,review:reviewData??null,source_class:nativeData?"native-scripted":current.replay.evidence});
+ alertStatus("Saved your decision record. No checkpoint was changed.");
+});
+const sampleRecipe={schema:"switchyard.pipeline/v1",architecture:"tiny four-state transition model",device:"cpu",seed:2026,dataset_sha256:"ab5e815cd38ca8b41807871f3d237a112704a5708689dc5d6f5fbadc66269c86",stages:["pretrain","posttrain","rl"].map(kind=>({kind,args:["-m","switchyard.train_demo"],seconds:10}))};
+const stageNames={pretrain:"Pretraining",posttrain:"Post-training",rl:"Reinforcement learning"};
+function verifyPreflight(d){
+ requireDesk(d?.schema==="switchyard.preflight/v1"&&d.status==="preview"&&typeof d.ready==="boolean"&&smallText(d.device,30)&&smallText(d.architecture,120)&&exactId(d.recipe_sha256)&&d.processes_started===0&&
+   Array.isArray(d.stages)&&d.stages.length===3&&d.stages.every((s,i)=>s.kind===Object.keys(stageNames)[i]&&whole(s.seconds)&&s.seconds>0&&s.seconds<=86400),"Invalid training preflight file.");
+ safeChecks(d.checks);return d;
+}
+function renderDeskTrain(){
+ const d=preflightData;
+ $("train-state").textContent=d?(d.ready?"CHECKS PASSED":"BLOCKED"):"PREVIEW";
+ $("train-stages").replaceChildren(...(d?.stages??sampleRecipe.stages).map(s=>ticket(stageNames[s.kind],s.seconds+" s limit · "+(d?.device??"cpu").toUpperCase())));
+ $("train-checks").replaceChildren(...(d?d.checks.map(c=>ticket(c.label,c.detail,c.status)):[ticket("Local readiness not checked","Import a CLI preflight report to see device and disk evidence.","missing"),ticket("No process started","The report only reads local files and saves previews.","info")]));
+ $("train-note").textContent=d?"Imported preflight for "+d.architecture+". Recheck local readiness at launch.":"Import the CLI’s preflight JSON to check hardware and disk. Run only recipes you trust.";
+}
+$("save-recipe").addEventListener("click",()=>{saveJSON("switchyard-cpu-example.json",sampleRecipe);alertStatus("Saved a bounded CPU example. No training was started.");});
+function resetDesk(){
+ nativeData=null;reviewData=null;preflightData=deskSession?.preflight??null;imported=false;
+ $("recorded-board").hidden=false;$("native-board").hidden=true;$("reset-demo").hidden=true;document.querySelector(".findings").hidden=false;
+ document.querySelector(".subline").textContent="Compare three decisions made from the same starting point.";
+ load(demoBundle);renderDeskReview();renderDeskTrain();if(location.hash!=="#replay")location.hash="replay";else showSection();alertStatus("Example loaded.");
+}
+$("reset-demo").addEventListener("click",resetDesk);
+function routeImport(d){
+ if(d?.schema==="switchyard.native-comparison/v1"){loadNative(d);return "Native comparison loaded locally. Its original receipts remain the source of truth.";}
+ if(d?.schema==="switchyard.review/v1"){reviewData=verifyReview(d);renderDeskReview();location.hash="review";return "Review opened. It cannot change a checkpoint.";}
+ if(d?.schema==="switchyard.preflight/v1"){if(deskSession)throw Error("This local session already has a pinned recipe.");preflightData=verifyPreflight(d);renderDeskTrain();location.hash="train";return "Preflight opened. No training was started.";}
+ const b=verifyStructure(d);resetDesk();imported=true;load(b);return "Local replay loaded. Verify the original receipt with the CLI.";
+}
+
+function hideSyntheticAtlas(hide){document.querySelector("#atlas .atlas-grid").hidden=hide;$("atlas-empty").hidden=!hide;}
+function renderContactTape(p,idx){
+ const g=$("native-contact-chart"),width=620,x0=43,x1=598,y0=103,y1=19;
+ const max=Math.max(1,...Object.keys(labels).map(k=>p[k].contact_ticks));
+ const ceil=Math.ceil(max/4)*4;
+ const x=i=>x0+(x1-x0)*i/(p.frames.length-1),y=n=>y0-(y0-y1)*n/ceil;
+ const art=[];
+ for(let i=0;i<=4;i++){
+  const v=i*ceil/4, yy=y(v);
+  art.push(svg("path",{d:"M"+x0+" "+yy+"H"+x1,stroke:"#b9c9bd",fill:"none"}));
+  art.push(svg("text",{x:x0-8,y:yy+4,"text-anchor":"end",fill:"#344941","font-size":14,"font-family":"system-ui"},String(v)));
+ }
+ for(const [i,t] of [[0,"Start"],[p.frames.findIndex(f=>f.phase!=="prefix"),"Detour"],[p.frames.length-1,"End"]]){
+  if(i<0)continue;
+  art.push(svg("text",{x:x(i),y:128,"text-anchor":i===0?"start":i===p.frames.length-1?"end":"middle",fill:"#344941","font-size":15,"font-family":"system-ui"},t));
+ }
+ art.push(svg("path",{d:"M"+x(idx)+" "+y1+"V"+(y0+3),stroke:"#73582d","stroke-dasharray":"3 3",fill:"none"}));
+ for(const k of Object.keys(labels)){
+  const color=k==="early"?"#235747":"#8d3927",seq=p.frames.map(f=>f[k].contacts);
+  const path=seq.map((a,i)=>i?"H"+x(i)+"V"+y(a):"M"+x(i)+" "+y(a)).join(" ");
+  art.push(svg("path",{d:path,fill:"none",stroke:color,"stroke-width":3,"stroke-dasharray":k==="late"?"8 5":"","vector-effect":"non-scaling-stroke"}));
+  const i=seq.findIndex(v=>v>0);
+  if(i>=0)art.push(svg("path",{d:"M"+(x(i)-5)+" "+(y(seq[i])-5)+"l10 10m0 -10l-10 10",stroke:color,fill:"none","stroke-width":2}));
+  art.push(svg("circle",{cx:x(idx),cy:y(seq[idx]),r:k==="early"?5:7,fill:k==="early"?color:"none",stroke:color,"stroke-width":2}));
+ }
+ g.replaceChildren(...art);
+ g.setAttribute("aria-label",p.title+". Cumulative blocked movement ticks. Early "+p.early.contact_ticks+", late "+p.late.contact_ticks+".");
+ const f=p.frames[idx];$("native-contact-caption").textContent="At "+niceStage(f.stage).toLowerCase()+": early "+f.early.contacts+" · late "+f.late.contacts+" blocked ticks. Stage spacing is not elapsed time.";
+}
+const deskSession=JSON.parse($("desk-session").textContent);
+let stateTimer=null,localBusy=false;
+const localNames={not_started:"Ready to start",starting:"Starting the pinned recipe",running:"Training",complete:"Run complete",failed:"Run failed; check local logs",stopped:"Run stopped",pending_read:"Updating local run receipt",unverified:"Unverified local run receipt"};
+async function deskApi(path,data){
+ const init={headers:{"X-Switchyard-Session":deskSession.token},cache:"no-store"};
+ if(data!==undefined){init.method="POST";init.headers["Content-Type"]="application/json";init.body=JSON.stringify(data);}
+ const r=await fetch(path,init);if(!r.ok)throw Error(r.status===409?"The runner declined the request. Check readiness and whether a run is already active.":"The local runner did not respond as expected.");
+ return r.json();
+}
+function localStage(kind,status){
+ const n=el("li",undefined,"stage-chip");n.dataset.state=status;
+ n.append(el("span",({pretrain:"01",posttrain:"02",rl:"03"})[kind]),el("strong",stageNames[kind]),el("small",({complete:"Finished",running:"Running",failed:"Failed",stopped:"Stopped"})[status]??"Waiting"));return n;
+}
+async function refreshDesk(){
+ if(!deskSession)return;
+ try{
+   const s=await deskApi("/api/state"),run=s.status==="running", can=preflightData.ready||preflightData.requires_live_guard&&preflightData.checks.every(c=>c.status==="pass"||c.id==="workload_guard"&&c.status==="missing");
+   const msg=(localNames[s.status]??"Unknown state")+(s.stop_pending&&run?" · stop requested":"");
+   if($("desk-live-status").textContent!==msg)$("desk-live-status").textContent=msg;
+   $("desk-launch").disabled=!deskSession.armed||!can||!$("desk-confirm").checked||localBusy||s.status!=="not_started";
+   $("desk-stop").disabled=!run||s.stop_pending||localBusy;
+   if(["complete","failed","stopped"].includes(s.status))$("train-state").textContent=s.status.toUpperCase();
+   else if(run)$("train-state").textContent="RUNNING";
+   const stages=Object.keys(stageNames).map(k=>[k,s.stages.find(x=>x.kind===k)?.status??"waiting"]);
+   const v=$("desk-run-stages");
+   if(v.dataset.fingerprint!==JSON.stringify(stages)){
+     const list=el("ol");list.append(...stages.map(([k,status])=>localStage(k,status)));v.replaceChildren(list);v.dataset.fingerprint=JSON.stringify(stages);
+   }
+ }catch(e){
+   $("desk-live-status").textContent=e.message;$("desk-launch").disabled=true;$("desk-stop").disabled=true;
+ }
+}
+function activateDesk(){
+ if(!deskSession)return;
+ preflightData=verifyPreflight(deskSession.preflight);renderDeskTrain();
+ $("local-control").hidden=false;$("desk-confirm").disabled=!deskSession.armed;
+ $("local-armed-note").textContent=deskSession.armed?"This local session is armed for the pinned recipe shown above.":"Preview only. Restart the desktop command with --arm to allow a reviewed run.";
+ $("train-scope").textContent="This loopback session can run the pinned recipe after your confirmation.";
+ $("train-note").textContent="The runtime rechecks limits and the GPU guard at launch. The browser cannot replace the recipe or its output path.";
+ $("desk-confirm").addEventListener("change",refreshDesk);
+ for(const [id,endpoint,body] of [["desk-launch","/api/launch",{recipe_sha256:deskSession.preflight.recipe_sha256}],["desk-stop","/api/stop",{}]]){
+   $(id).addEventListener("click",async()=>{
+     if(localBusy)return;localBusy=true;$("desk-launch").disabled=true;$("desk-stop").disabled=true;
+     try{await deskApi(endpoint,body);alertStatus(endpoint.endsWith("launch")?"Local run requested. Watch the recorded stages below.":"Stop requested. Waiting for the runner to confirm.");}
+     catch(err){alertStatus(err.message);}
+     finally{localBusy=false;refreshDesk();}
+   });
+ }
+ refreshDesk();stateTimer=setInterval(refreshDesk,950);window.addEventListener("pagehide",()=>clearInterval(stateTimer),{once:true});
+}
+
+try{load(demoBundle);renderDeskReview();renderDeskTrain();showSection();activateDesk();}catch(err){alertStatus("Report could not be loaded: "+err.message);}
 
 for(const [id,which] of [["jump-start","start"],["jump-fork","fork"],["jump-result","end"]]) {
  $(id).addEventListener("click",()=>{

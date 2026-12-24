@@ -57,3 +57,5 @@ python -m switchyard atlas out/first/pretrain/checkpoint.safetensors out/first/r
 ```
 
 See the [training and monitoring contract](docs/training.md), including the Windows CUDA guard and how to map local video timestamps. Agent-facing commands produce JSON; run reports work with a keyboard and screen reader, without a server.
+
+[Dispatch Desk workflow](docs/dispatch-desk.md) · [Private native comparisons](docs/native-evidence.md) · [Review and preflight](docs/review-workflow.md)

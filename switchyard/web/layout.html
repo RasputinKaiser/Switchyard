@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; media-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Switchyard · Replay &amp; Weight Atlas</title>
 <style>/* SWITCHYARD_STYLES */</style>
 </head>
@@ -10,8 +10,8 @@
 <a class="skip" href="#main">Skip to experiment</a>
 <header class="mast"><div class="shell mast-inner">
 <a href="#main" class="brand" aria-label="Switchyard home"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="currentColor"/><path d="M10 29h8V11h12M18 20h7l5 5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="29" r="2" fill="currentColor"/><circle cx="30" cy="11" r="2" fill="currentColor"/><circle cx="30" cy="25" r="2" fill="currentColor"/></svg><span>Switchyard</span></a>
-<nav aria-label="Workbench"><a href="#replay" data-view="replay" aria-current="page"><span aria-hidden="true">01</span> Replay</a><a href="#atlas" data-view="atlas"><span aria-hidden="true">02</span> Weight Atlas</a><a href="#evidence" data-view="evidence"><span aria-hidden="true">03</span> Evidence</a></nav>
-<div class="import"><button id="import-btn" type="button" class="button">Import bundle <span aria-hidden="true">＋</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
+<nav aria-label="Workbench"><a href="#replay" data-view="replay" aria-current="page"><span aria-hidden="true">01</span> Replay</a><a href="#atlas" data-view="atlas"><span aria-hidden="true">04</span> Weight Atlas</a><a href="#evidence" data-view="evidence"><span aria-hidden="true">05</span> Evidence</a></nav>
+<div class="import"><button id="reset-demo" hidden type="button" class="button">Use example</button><button id="import-btn" type="button" class="button">Import bundle <span aria-hidden="true">＋</span></button><input id="import-file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main class="shell" id="main">
 <section class="topline" aria-labelledby="scenario">
@@ -19,10 +19,28 @@
 <h1 id="scenario">Switchyard</h1><p class="subline">Compare three decisions made from the same starting point.</p></div>
 
 </section>
+<nav class="dispatch" aria-label="Review workflow">
+<a href="#replay" data-desk="replay"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h6l3 5 7 5m-16 2h6l3-5 7-5"/><circle cx="20" cy="16" r="2"/><circle cx="20" cy="8" r="2"/></svg><span><small>01 · REPLAY</small><strong>Find the split</strong></span></a>
+<a href="#review" data-desk="review"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 9h6m-6 4h6m-6 4h3"/></svg><span><small>02 · CHECKPOINT</small><strong>Review the evidence</strong></span></a>
+<a href="#train" data-desk="train"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18h18M5 14h3l3-8 3 8h5M3 3v15"/></svg><span><small>03 · TRAINING</small><strong>Prepare a run</strong></span></a>
+</nav>
 <p id="app-status" class="notice" role="status" hidden></p>
 <section id="replay" class="section film" aria-labelledby="replay-title">
 <div class="section-heading"><div><h2 id="replay-title">Where the paths split</h2></div><span id="evidence-tag" class="tag">Loading</span></div>
-<div class="replay-grid">
+<div id="native-board" hidden>
+  <div class="native-toolbar"><label for="native-pair">Layout <select id="native-pair"></select></label><button type="button" class="button" id="native-difference">First contact difference</button><button type="button" class="button" id="native-plan">Save comparison plan</button></div>
+  <p class="native-scope" id="native-scope"></p>
+  <div class="native-deck" id="native-traces"></div>
+<figure class="contact-tape" aria-labelledby="tape-title">
+<div class="tape-chart-head"><div><h3 id="tape-title">Where contact accumulates</h3><p>Both routes use the same scale, aligned by stage.</p></div>
+<div class="tape-key" aria-hidden="true"><span class="early-key">Early</span><span class="late-key">Late</span></div></div>
+<svg id="native-contact-chart" viewBox="0 0 620 142" role="img"></svg>
+<figcaption id="native-contact-caption"></figcaption>
+</figure>
+  <div class="native-time"><button type="button" class="button" id="native-back" aria-label="Previous comparison stage">←</button><label for="native-scrub"><output id="native-stage" for="native-scrub"></output><input type="range" min="0" value="0" id="native-scrub"></label><button type="button" class="button" id="native-next" aria-label="Next comparison stage">→</button></div>
+  <details class="native-raw"><summary>Position, contact and sensor receipts</summary><div id="native-raw"></div></details>
+</div>
+<div class="replay-grid" id="recorded-board">
 <article class="panel route-panel" aria-labelledby="route-title">
 <div class="panel-head"><div><h3 id="route-title">Route comparison</h3></div><output id="tick-label" class="tick">T+00</output></div>
 <div class="track-axis" aria-hidden="true"><span>Longitudinal position</span><span>Toward goal →</span></div><div class="spectra" aria-label="Separate replay tracks">
@@ -58,9 +76,35 @@
 <details class="guide"><summary>First time? Start here</summary>
 <ol><li>Play the replay or step to the point where the paths split.</li><li>Open Weight Atlas to compare the checkpoints and scores.</li><li>Use Evidence to check what we matched and what we still don’t know.</li></ol></details>
 </div>
+<section id="review" class="section workroom" aria-labelledby="review-title" hidden>
+  <div class="workroom-top"><div><p class="work-index">02 &nbsp; / &nbsp; CHECKPOINT DESK</p><h2 id="review-title">Should this checkpoint move forward?</h2><p>Separate measured gains from safety, retention, and evidence gaps.</p></div><span id="review-state" class="stamp">HOLD</span></div>
+  <div class="workroom-grid">
+    <article class="paper"><div class="paper-head"><h3>Decision record</h3><span class="work-index">Read only</span></div><div id="review-checks" class="ticket-list"></div><div class="paper-foot"><label for="review-choice">My decision <select id="review-choice"><option value="keep_current">Keep current checkpoint</option><option value="request_evidence">Request more evidence</option><option value="queue_human_review">Queue human review</option></select></label><button type="button" id="save-review" class="button">Save decision record</button><p id="review-note" class="foot">Saving a record does not change the active checkpoint.</p></div></article>
+    <aside class="paper evidence-slip"><div class="paper-head"><h3>Measured results</h3></div><div id="review-results" class="ticket-list"></div><details class="paper-foot"><summary>Bring in a CLI review</summary><p>Import a Switchyard review JSON using the top bar. Verify it against the original receipt before changing any checkpoint.</p></details></aside>
+  </div>
+</section>
+<section id="train" class="section workroom" aria-labelledby="train-title" hidden>
+  <div class="workroom-top"><div><p class="work-index">03 &nbsp; / &nbsp; TRAINING DESK</p><h2 id="train-title">Plan a run before using the GPU.</h2><p id="train-scope">One recipe for the browser and the CLI. This offline report never starts a process.</p></div><span id="train-state" class="stamp">PREVIEW</span></div>
+  <div class="workroom-grid">
+    <article class="paper"><div class="paper-head"><h3>Run recipe</h3><span class="work-index">Local execution only</span></div>
+      <div id="train-stages" class="ticket-list"></div>
+<div id="local-control" class="paper-foot control-live" hidden>
+<p id="local-armed-note"></p><label class="local-consent"><input id="desk-confirm" type="checkbox"> I reviewed this local recipe and want it to run.</label>
+<div class="local-buttons"><button type="button" id="desk-launch" class="button primary" disabled>Start pinned run</button>
+<button type="button" id="desk-stop" class="button" disabled>Stop run</button></div>
+<p id="desk-live-status" role="status">Waiting for local run state.</p>
+<div id="desk-run-stages" class="stage-progress" aria-label="Training stage progress"></div>
+</div>
+      <div class="paper-foot"><button type="button" id="save-recipe" class="button">Download CPU example</button>
+      <details open><summary>Run a local preflight</summary><p>From the Switchyard checkout, put the downloaded file in the current directory and use:</p><pre id="train-command">python -m switchyard preflight switchyard-cpu-example.json --out out/example-run | Set-Content -Encoding utf8 switchyard-preflight.json</pre><p id="train-note" class="foot">Import the CLI’s preflight JSON to check hardware and disk. Run only recipes you trust.</p></details></div></article>
+    <aside class="paper evidence-slip"><div class="paper-head"><h3>Readiness &amp; logs</h3></div><div id="train-checks" class="ticket-list"></div><div class="paper-foot"><p>Keep stdout, stderr and checkpoints in the local run folder.</p><pre>python -m switchyard diagnose out/example-run
+python -m switchyard stop out/example-run</pre></div></aside>
+  </div>
+</section>
 <section class="section" id="atlas" aria-labelledby="atlas-title">
 <div class="section-heading"><div><h2 id="atlas-title">Weight Atlas</h2><p>Inspect changes without modifying a checkpoint.</p></div></div>
-<div class="atlas-grid"><article class="panel atlas-panel"><div class="panel-head"><div><h3>Checkpoint delta</h3></div><span id="atlas-count" class="tick">0 tensors</span></div>
+<p class="notice" id="atlas-empty" hidden>No checkpoint is attached to this native comparison. Use the example to explore Weight Atlas.</p><div class="atlas-grid"><article class="panel atlas-panel"><div class="panel-head"><div><h3>Checkpoint delta</h3></div><span id="atlas-count" class="tick">0 tensors</span></div>
+<figure id="weight-distribution" class="weight-distribution" aria-labelledby="distribution-title"><div class="tape-chart-head"><div><h3 id="distribution-title">How far the weights moved</h3><p>Relative L2 change across tensors with a comparable baseline.</p></div><svg class="chart-emblem" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-4m4 4V8m4 8V5m4 11v-6"/></svg></div><svg id="weight-chart" viewBox="0 0 600 144" role="img"></svg><figcaption id="weight-distribution-caption"></figcaption></figure>
 <div class="filters"><label><span class="sr">Filter tensors by name</span><input id="filter" type="search" placeholder="Filter tensor names"></label><label><span class="sr">Sort tensor rows</span><select id="sort"><option value="delta">Largest relative change</option><option value="name">Name</option><option value="cosine">Lowest cosine</option></select></label><label class="checked"><input id="only-changed" type="checkbox">Changed only</label></div>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Checkpoint tensor comparison"><table><thead><tr><th scope="col">Tensor</th><th scope="col"><abbr title="L2 distance relative to the baseline tensor norm">Relative change</abbr></th><th scope="col"><abbr title="Cosine similarity: 1 means the same direction">Similarity</abbr></th><th scope="col">Status</th></tr></thead><tbody id="tensors"></tbody></table></div>
 <div class="pages"><button class="button" id="page-prev" type="button">Previous</button><span id="page-label"></span><button class="button" id="page-next" type="button">Next</button></div>
@@ -70,6 +114,7 @@
 <section id="evidence" class="section" aria-labelledby="evidence-title"><div class="section-heading"><div><h2 id="evidence-title">Evidence ledger</h2><p>Check what this report can and cannot establish.</p></div></div><article class="panel"><dl id="provenance" class="provenance"></dl></article></section>
 <footer>SWITCHYARD <span>Local report · No account or network needed</span></footer>
 </main>
+<script id="desk-session" type="application/json">null</script>
 <script id="bundle-data" type="application/json">/* SWITCHYARD_DATA */</script>
 <script>/* SWITCHYARD_SCRIPT */</script>
 </body></html>

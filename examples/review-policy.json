@@ -1,0 +1,17 @@
+{
+  "schema": "switchyard.review-policy/v1",
+  "gain": [
+    {
+      "name": "New recovery skill",
+      "split": "e2d2edfcbfaf25346924539d1cabf9261f4aebd3909235be8e2069178ba4747b",
+      "min_gain_pp": 20
+    }
+  ],
+  "retain": [
+    {
+      "name": "Earlier return skill",
+      "split": "9982f8e6016f2a61926fe4ded766606bed62b9630b46eac331b2f6c9ff9da4cb",
+      "max_loss_pp": 5
+    }
+  ]
+}

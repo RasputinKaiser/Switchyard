@@ -4,7 +4,7 @@ const ink={left:"#70d3b6",right:"#ffac90",hold:"#ffdf7f"},
  rails={left:"#10654f",right:"#9b351e",hold:"#775000"}, dash={left:"",right:"7 5",hold:"2 5"};
 let current, timepoints=[], index=0, timer=null, page=0, selected=null, imported=false;
 let timeMap=null, mediaUrl=null, bounds=null;
-const mono=/^[0-9a-f]{64}$/, maxBytes=16*1024*1024;
+const mono=/^[0-9a-f]{64}$/, maxBytes=22*1024*1024;
 const whole=n=>Number.isSafeInteger(n)&&n>=0, finite=n=>typeof n==="number"&&Number.isFinite(n);
 function el(name,text,cl){const x=document.createElement(name); if(text!==undefined)x.textContent=text; if(cl)x.className=cl; return x;}
 function svg(name,attrs,label){const x=document.createElementNS("http://www.w3.org/2000/svg",name); for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v)); if(label)x.textContent=label; return x;}
@@ -41,7 +41,7 @@ function stop(){if(timer!==null)clearInterval(timer);timer=null;$("play").textCo
 function alertStatus(message){$("app-status").hidden=!message;$("app-status").textContent=message||"";}
 function metric(a,b){const m=el("div",undefined,"metric");m.append(el("span",a),el("strong",b));return m;}
 function load(d){
- current=verifyStructure(d); timeMap=null; stop(); index=0;page=0;selected=null;
+ current=verifyStructure(d); timeMap=null; if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null;$("evidence-video").removeAttribute("src");$("evidence-video").hidden=true;} stop(); index=0;page=0;selected=null;
  const r=d.replay;
  timepoints=[...new Set(arms.flatMap(a=>r.traces[a].frames.map(f=>f.tick)))].sort((a,b)=>a-b);
  if(r.evidence==="synthetic"&&!imported)index=timepoints.length-1;
@@ -55,7 +55,7 @@ function load(d){
  $("scrub").max=String(timepoints.length-1);$("scrub").value="0";
  $("summary").replaceChildren(metric("Replay arms","3 / 3"),metric("Shared start frames",r.prefix_frames),metric("Reached goal without new contact",r.successful_branches.length+" / 2"),metric("Compared tensors",d.atlas?.tensors.length??"Not loaded"));
  $("filter").value="";$("only-changed").checked=false;$("sort").value="delta";
- renderMotion();renderAtlas();renderScoring();renderProvenance();renderOutlook();
+ renderMotion();renderAtlas();renderWeightDistribution(d.atlas);renderScoring();renderProvenance();renderOutlook();
 }
 function lastAt(trace,tick){
  let lo=0,hi=trace.length;
@@ -137,6 +137,30 @@ function renderMotion(){
  const list=el("ul");list.append(...descriptions);$("frame-data").replaceChildren(list);
 }
 function pretty(x){return finite(x)?x.toLocaleString("en-US",{maximumSignificantDigits:4}):"—";}
+function renderWeightDistribution(a){
+ const container=$("weight-distribution");
+ container.hidden=!a;
+ if(!a)return;
+ const bins=[{label:"No change",n:0},{label:"<1%",n:0},{label:"1–5%",n:0},{label:"5–20%",n:0},{label:"20% +",n:0}];
+ let excluded=0;
+ for(const t of a.tensors){
+  const n=t.relative_l2;
+  if(!finite(n)||n<0){excluded++;continue;}
+  bins[n===0?0:n<.01?1:n<.05?2:n<.2?3:4].n++;
+ }
+ const max=Math.max(1,...bins.map(b=>b.n)),g=$("weight-chart"),base=107;
+ g.replaceChildren(svg("path",{d:"M19 107H581",stroke:"#80958a","stroke-width":1}));
+ bins.forEach((v,i)=>{
+  const x=65+i*117, h=78*v.n/max;
+  if(h)g.append(svg("rect",{x:x-26,y:base-h,width:52,height:h,rx:3,fill:i===0?"#829b91":"#286454"}));
+  g.append(svg("text",{x,y:base-h-6,"text-anchor":"middle","font-size":13,fill:"#1d3d35","font-family":"system-ui"},String(v.n)),
+   svg("text",{x,y:130,"text-anchor":"middle","font-size":14,fill:"#1d3d35","font-family":"system-ui"},v.label));
+ });
+ const summary=bins.map(v=>v.label+": "+v.n).join("; ");
+ g.setAttribute("aria-label","Distribution of relative change. "+summary);
+ $("weight-distribution-caption").textContent=(a.tensors.length-excluded)+" comparable tensors. "+excluded+" excluded. Movement does not imply better behavior.";
+}
+
 function renderAtlas(){
  const a=current.atlas, q=$("filter").value.trim().toLowerCase(), order=$("sort").value, changed=$("only-changed").checked;
  const rows=(a?.tensors??[]).filter(t=>t.name.toLowerCase().includes(q)&&(!changed||t.status==="changed"));
@@ -216,15 +240,17 @@ function renderOutlook(){
 }
 function showSection(moveFocus=false){
  const id=location.hash.slice(1);
- const chosen=["replay","atlas","evidence"].includes(id)?id:"replay";
+ const chosen=scopes.includes(id)?id:"replay";
  document.body.dataset.workspace=chosen;
- for(const name of ["replay","atlas","evidence"])$(name).hidden=name!==chosen;
+ for(const name of scopes)$(name).hidden=name!==chosen;
  for(const a of document.querySelectorAll(".mast nav [data-view]")){
   if(a.dataset.view===chosen)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
  }
- if(chosen==="replay")renderMotion();
+ if(chosen==="replay"){if(nativeData)renderNative();else renderMotion();}
  else stop();
+ for(const link of document.querySelectorAll("[data-desk]")){if(link.dataset.desk===chosen)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");}
+ if(chosen==="atlas"&&nativeData)hideSyntheticAtlas(true);else hideSyntheticAtlas(false);
  if(chosen!=="replay")window.scrollTo({top:0,behavior:"instant"});
  if(moveFocus){
   const h=$(id==="main"?"scenario":chosen+"-title");
@@ -233,7 +259,7 @@ function showSection(moveFocus=false){
 }
 window.addEventListener("hashchange",()=>{if(current)showSection(true);});
 if(typeof ResizeObserver==="function"){
- const observer=new ResizeObserver(()=>{if(current&&!$("replay").hidden)renderMotion();});
+ const observer=new ResizeObserver(()=>{if(current&&!nativeData&&!$("replay").hidden)renderMotion();});
  observer.observe($("route"));
 }
 function move(n){index=Math.max(0,Math.min(n,timepoints.length-1));renderMotion();}
@@ -255,9 +281,8 @@ $("page-next").addEventListener("click",()=>{page++;renderAtlas();});
 $("import-btn").addEventListener("click",()=>$("import-file").click());
 $("import-file").addEventListener("change",async()=>{
  const file=$("import-file").files[0];if(!file)return;
- try{if(file.size>maxBytes)throw Error("A bundle must be at most 16 MiB.");
- const d=verifyStructure(JSON.parse(await file.text()));imported=true;load(d);
- alertStatus("Local import loaded. The source receipt should still be checked with the CLI.");
+ try{if(file.size>maxBytes)throw Error("A bundle must be at most 22 MiB.");
+ alertStatus(routeImport(JSON.parse((await file.text()).trim())));
  }catch(err){alertStatus("Import rejected: "+err.message);}finally{$("import-file").value="";}
 });
 function syncVideo(tick){
@@ -298,7 +323,266 @@ $("timing-file").addEventListener("change",async()=>{
  }catch(e){timeMap=null;$("video-status").textContent="Timing map rejected: "+e.message+".";}
  finally{$("timing-file").value="";}
 });
-try{load(JSON.parse($("bundle-data").textContent));showSection();}catch(err){alertStatus("Report could not be loaded: "+err.message);}
+/* Routing desk workflow. Reports stay offline and never execute imported commands. */
+const demoBundle=JSON.parse($("bundle-data").textContent);
+let nativeData=null,nativeIndex=0,nativePairIndex=0,reviewData=null,preflightData=null;
+const scopes=["replay","review","train","atlas","evidence"];
+const labels={early:"Early turn",late:"Late turn"};
+function requireDesk(test,message){if(!test)throw Error(message);}
+const smallText=(s,n=240)=>typeof s==="string"&&s.length>0&&s.length<=n;
+const bounded=(x,max=1000000)=>finite(x)&&Math.abs(x)<=max;
+function verifyNative(d){
+ requireDesk(d?.schema==="switchyard.native-comparison/v1"&&d.comparison?.forkable===false&&d.comparison?.learned===false&&
+    d.comparison?.plan_only===true&&Array.isArray(d.pairs)&&d.pairs.length>0&&d.pairs.length<=16,"Expected an independently matched, plan-only native comparison.");
+ let keys=new Set();
+ for(const p of d.pairs){
+   requireDesk(smallText(p.id,80)&&!keys.has(p.id)&&smallText(p.title)&&Array.isArray(p.frames)&&p.frames.length>1&&p.frames.length<=200,"Invalid comparison layout or stages.");
+   keys.add(p.id);
+   for(const k of Object.keys(labels)){
+    const s=p[k];requireDesk(typeof s?.passed==="boolean"&&whole(s.contact_ticks)&&bounded(s.goal_error_m)&&s.goal_error_m>=0&&(!s.passed||s.contact_ticks===0),"Invalid native outcome.");
+    let prev=-1;
+    for(const f of p.frames){
+     const a=f[k];requireDesk(smallText(f.stage,80)&&a&&bounded(a.x)&&bounded(a.z)&&whole(a.contacts)&&a.contacts>=prev&&a.contacts<=s.contact_ticks,"Invalid native position or contact history.");
+     prev=a.contacts;
+     if(a.image!==undefined&&a.image!==null)requireDesk(typeof a.image==="string"&&a.image.length<=4000000&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(a.image),"Unsupported embedded image.");
+    }
+    requireDesk(prev===s.contact_ticks,"The last native frame disagrees with the outcome.");
+   }
+ }
+ return d;
+}
+function saveJSON(name,data){
+ const blob=new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"});
+ const url=URL.createObjectURL(blob), a=el("a");
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const fmtMeters=m=>m.toFixed(3)+" m";
+const niceStage=s=>s.replace(/[-_]/g," ").replace(/^./,c=>c.toUpperCase());
+function nativePlot(p,arm,idx){
+ const points=p.frames.map(f=>[f[arm].x,f[arm].z]);
+ const spans=p.frames.flatMap(f=>Object.keys(labels).map(k=>[f[k].x,f[k].z]));
+ const xs=spans.map(f=>f[0]),zs=spans.map(f=>f[1]);
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+ const scale=Math.min(205/Math.max(.4,Math.max(...xs)-Math.min(...xs)),160/Math.max(.4,Math.max(...zs)-Math.min(...zs)));
+ const pt=([x,z])=>[160+(x-cx)*scale,111+(z-cz)*scale];
+ const path=list=>list.map((x,i)=>(i?"L":"M")+pt(x).map(v=>v.toFixed(2)).join(" ")).join(" ");
+ const g=svg("svg",{viewBox:"0 0 320 225","aria-hidden":"true","class":"native-map"});
+ for(let x=25;x<=295;x+=27)g.append(svg("path",{d:"M"+x+" 17V208",stroke:"#d4c9b2",fill:"none"}));
+ for(let y=17;y<=206;y+=27)g.append(svg("path",{d:"M25 "+y+"H295",stroke:"#d4c9b2",fill:"none"}));
+ const color=arm==="early"?"#23574b":"#9c3c29";
+ g.append(svg("path",{d:path(points),stroke:color,"stroke-opacity":.35,"stroke-width":3,fill:"none","stroke-dasharray":"5 6"}),
+  svg("path",{d:path(points.slice(0,idx+1)),stroke:color,"stroke-width":4,fill:"none","stroke-dasharray":arm==="late"?"8 5":""}));
+ const [x,y]=pt(points[idx]);
+ g.append(svg("circle",{cx:x,cy:y,r:8,fill:color,stroke:"#fff8e9","stroke-width":2}));
+ return g;
+}
+function currentPair(){return nativeData.pairs[nativePairIndex];}
+function firstDifference(p){
+ if(!p)return -1;
+ return p.frames.findIndex(f=>f.early.contacts!==f.late.contacts);
+}
+function renderNative(){
+ const p=currentPair(),f=p.frames[nativeIndex], range=$("native-scrub");
+ range.max=p.frames.length-1;range.value=nativeIndex;range.setAttribute("aria-valuetext",niceStage(f.stage));
+ $("native-stage").textContent=niceStage(f.stage)+" · "+(nativeIndex+1)+" / "+p.frames.length;
+ $("native-back").disabled=nativeIndex===0;$("native-next").disabled=nativeIndex===p.frames.length-1;
+ $("native-difference").disabled=firstDifference(p)<0;
+ const cards=[];
+ for(const arm of Object.keys(labels)){
+   const w=p[arm],v=f[arm], card=el("article",undefined,"native-card");
+   card.dataset.route=arm;
+   const head=el("div",undefined,"native-card-head"), result=el("span",w.passed?"Goal reached":"Did not clear","mini-status");
+   result.dataset.state=w.passed?"pass":"fail";
+   head.append(el("h3",labels[arm]),result);
+   const visual=el("figure",undefined,"native-image");
+   if(v.image){const img=el("img");img.src=v.image;img.alt=labels[arm]+" camera still at "+niceStage(f.stage)+". "+v.contacts+" blocked movement ticks so far.";visual.append(img);visual.append(el("figcaption","Recorded camera still · "+niceStage(f.stage)));}
+   else {visual.append(nativePlot(p,arm,nativeIndex),el("figcaption","Measured route · no camera still included for this stage"));}
+   const counts=el("div",undefined,"native-counts");
+   counts.append(metric("Blocked ticks so far",v.contacts),metric("Final gap",fmtMeters(w.goal_error_m)));
+   card.append(head,visual,counts);cards.push(card);
+ }
+ $("native-traces").replaceChildren(...cards);renderContactTape(p,nativeIndex);
+ const dl=el("dl",undefined,"provenance");
+ for(const k of Object.keys(labels)){
+  const a=f[k];dl.append(el("dt",labels[k]),el("dd","X "+fmtMeters(a.x)+", Z "+fmtMeters(a.z)+", "+a.contacts+" blocked ticks. "+(exactId(a.image_sha256)?"Image SHA-256: "+a.image_sha256:"No image digest attached.")));
+ }
+ if(exactId(p.audit_sha256))dl.append(el("dt","Independent audit digest"),el("dd",p.audit_sha256,"fingerprint"));
+ $("native-raw").replaceChildren(dl);
+}
+function loadNative(d){
+ const validated=verifyNative(d);
+ nativeData=validated;nativeIndex=0;nativePairIndex=0;reviewData=null;stop();
+ $("native-pair").replaceChildren(...d.pairs.map((p,i)=>{const o=el("option",p.title);o.value=String(i);return o;}));
+ $("native-scope").textContent="Independently captured routes matched within tolerance. No restorable save or learned policy is included.";
+ $("scenario").textContent="Native route comparisons";
+ document.querySelector(".subline").textContent="Compare physical outcomes before asking a model to choose.";
+ $("evidence-tag").textContent="SCRIPTED GAME CAPTURES";
+ $("recorded-board").hidden=true;$("native-board").hidden=false;$("reset-demo").hidden=false;
+ document.querySelector(".findings").hidden=true;
+ renderNative();renderDeskReview();renderNativeLedger();
+ if(location.hash!=="#replay")location.hash="replay";else showSection();
+}
+function renderNativeLedger(){
+ const p=currentPair();
+ $("provenance").replaceChildren(...[
+ ["Evidence type","Independent native game captures, staged scripted actions"],
+ ["Start comparison","Matched within pose and depth tolerances. Not a byte-identical restore."],
+ ["Replay media","Recorded stills at the named stages, not continuous video."],
+ ["Rerun capability","Plan only. No executable save or unrestricted command was imported."],
+ ["Checkpoint decision","No learned policy or checkpoint comparison in this bundle."],
+ ["Selected native audit",exactId(p.audit_sha256)?p.audit_sha256:"No digest attached"]
+ ].flatMap(([k,v])=>[el("dt",k),el("dd",v)]));
+}
+function setNative(i){nativeIndex=Math.min(currentPair().frames.length-1,Math.max(0,i));renderNative();}
+$("native-pair").addEventListener("change",()=>{nativePairIndex=Number($("native-pair").value);setNative(0);renderNativeLedger();});
+$("native-scrub").addEventListener("input",()=>setNative(Number($("native-scrub").value)));
+$("native-back").addEventListener("click",()=>setNative(nativeIndex-1));
+$("native-next").addEventListener("click",()=>setNative(nativeIndex+1));
+$("native-difference").addEventListener("click",()=>{setNative(firstDifference(currentPair()));$("native-scrub").focus({preventScroll:true});});
+$("native-plan").addEventListener("click",()=>{
+ const p=currentPair(),f=p.frames[nativeIndex];
+ saveJSON("switchyard-rerun-plan.json",{schema:"switchyard.comparison-plan/v1",kind:"plan-only",layout:p.id,audit_sha256:p.audit_sha256??null,inspection_stage:f.stage,
+   contrast:{early:p.early.lane_ticks??null,late:p.late.lane_ticks??null},restore_verified:false,processes_started:0,requirement:"Supply the original local harness and independently verified start state before any rerun."});
+ alertStatus("Saved a plan. No game or training process was started.");
+});
+function safeChecks(s){
+ requireDesk(Array.isArray(s)&&s.length<=40&&s.every(c=>smallText(c.label,120)&&["pass","fail","missing","warn","info"].includes(c.status)&&smallText(c.detail,480)),"Invalid checklist.");
+ return s;
+}
+function ticket(title,detail,status=null){
+ const q=el("article",undefined,"ticket"), l=el("div");
+ l.append(el("h4",title),el("p",detail));
+ if(status){const badge=el("span",({pass:"Pass",fail:"Failed",missing:"Missing",warn:"Check",info:"Info"})[status]||"Info","mini-status");badge.dataset.state=status;q.append(l,badge);}
+ else q.append(l);
+ return q;
+}
+function verifyReview(d){
+ requireDesk(d?.schema==="switchyard.review/v1"&&["hold","needs_evidence","ready_for_review"].includes(d.decision)&&d.can_promote===false&&Array.isArray(d.results)&&d.results.length<=40&&d.results.every(m=>smallText(m.name,120)&&whole(m.baseline)&&whole(m.candidate)&&whole(m.total)&&m.total>0&&m.baseline<=m.total&&m.candidate<=m.total&&bounded(m.delta_pp,100)),"Invalid review file.");
+ safeChecks(d.checks);return d;
+}
+function renderDeskReview(){
+ const d=reviewData;
+ $("review-state").textContent=({ready_for_review:"REVIEW",needs_evidence:"NEEDS EVIDENCE",hold:"HOLD"})[d?.decision]??"HOLD";
+ const checks=d?d.checks:[{label:"Checkpoint evidence",detail:nativeData?"This is scripted evidence, not a comparison of learned weights.":"This is a synthetic example. It cannot justify promotion.",status:"missing"},{label:"Retention and safety",detail:"Import a matched review to check old skills and new regressions.",status:"missing"}];
+ $("review-checks").replaceChildren(...checks.map(c=>ticket(c.label,c.detail,c.status)));
+ const rows=d?.results??[];
+ $("review-results").replaceChildren(...(rows.length?rows.map(m=>ticket(m.name,m.baseline+" → "+m.candidate+" of "+m.total+" · "+(m.delta_pp>0?"+":"")+m.delta_pp.toFixed(1)+" pp",m.status)):[ticket("No evaluation imported","The default checkpoint stays in place.")]));
+}
+$("save-review").addEventListener("click",()=>{
+ const selection=$("review-choice").value;
+ saveJSON("switchyard-decision.json",{schema:"switchyard.decision/v1",operator_choice:selection,can_promote:false,applied:false,review:reviewData??null,source_class:nativeData?"native-scripted":current.replay.evidence});
+ alertStatus("Saved your decision record. No checkpoint was changed.");
+});
+const sampleRecipe={schema:"switchyard.pipeline/v1",architecture:"tiny four-state transition model",device:"cpu",seed:2026,dataset_sha256:"ab5e815cd38ca8b41807871f3d237a112704a5708689dc5d6f5fbadc66269c86",stages:["pretrain","posttrain","rl"].map(kind=>({kind,args:["-m","switchyard.train_demo"],seconds:10}))};
+const stageNames={pretrain:"Pretraining",posttrain:"Post-training",rl:"Reinforcement learning"};
+function verifyPreflight(d){
+ requireDesk(d?.schema==="switchyard.preflight/v1"&&d.status==="preview"&&typeof d.ready==="boolean"&&smallText(d.device,30)&&smallText(d.architecture,120)&&exactId(d.recipe_sha256)&&d.processes_started===0&&
+   Array.isArray(d.stages)&&d.stages.length===3&&d.stages.every((s,i)=>s.kind===Object.keys(stageNames)[i]&&whole(s.seconds)&&s.seconds>0&&s.seconds<=86400),"Invalid training preflight file.");
+ safeChecks(d.checks);return d;
+}
+function renderDeskTrain(){
+ const d=preflightData;
+ $("train-state").textContent=d?(d.ready?"CHECKS PASSED":"BLOCKED"):"PREVIEW";
+ $("train-stages").replaceChildren(...(d?.stages??sampleRecipe.stages).map(s=>ticket(stageNames[s.kind],s.seconds+" s limit · "+(d?.device??"cpu").toUpperCase())));
+ $("train-checks").replaceChildren(...(d?d.checks.map(c=>ticket(c.label,c.detail,c.status)):[ticket("Local readiness not checked","Import a CLI preflight report to see device and disk evidence.","missing"),ticket("No process started","The report only reads local files and saves previews.","info")]));
+ $("train-note").textContent=d?"Imported preflight for "+d.architecture+". Recheck local readiness at launch.":"Import the CLI’s preflight JSON to check hardware and disk. Run only recipes you trust.";
+}
+$("save-recipe").addEventListener("click",()=>{saveJSON("switchyard-cpu-example.json",sampleRecipe);alertStatus("Saved a bounded CPU example. No training was started.");});
+function resetDesk(){
+ nativeData=null;reviewData=null;preflightData=deskSession?.preflight??null;imported=false;
+ $("recorded-board").hidden=false;$("native-board").hidden=true;$("reset-demo").hidden=true;document.querySelector(".findings").hidden=false;
+ document.querySelector(".subline").textContent="Compare three decisions made from the same starting point.";
+ load(demoBundle);renderDeskReview();renderDeskTrain();if(location.hash!=="#replay")location.hash="replay";else showSection();alertStatus("Example loaded.");
+}
+$("reset-demo").addEventListener("click",resetDesk);
+function routeImport(d){
+ if(d?.schema==="switchyard.native-comparison/v1"){loadNative(d);return "Native comparison loaded locally. Its original receipts remain the source of truth.";}
+ if(d?.schema==="switchyard.review/v1"){reviewData=verifyReview(d);renderDeskReview();location.hash="review";return "Review opened. It cannot change a checkpoint.";}
+ if(d?.schema==="switchyard.preflight/v1"){if(deskSession)throw Error("This local session already has a pinned recipe.");preflightData=verifyPreflight(d);renderDeskTrain();location.hash="train";return "Preflight opened. No training was started.";}
+ const b=verifyStructure(d);resetDesk();imported=true;load(b);return "Local replay loaded. Verify the original receipt with the CLI.";
+}
+
+function hideSyntheticAtlas(hide){document.querySelector("#atlas .atlas-grid").hidden=hide;$("atlas-empty").hidden=!hide;}
+function renderContactTape(p,idx){
+ const g=$("native-contact-chart"),width=620,x0=43,x1=598,y0=103,y1=19;
+ const max=Math.max(1,...Object.keys(labels).map(k=>p[k].contact_ticks));
+ const ceil=Math.ceil(max/4)*4;
+ const x=i=>x0+(x1-x0)*i/(p.frames.length-1),y=n=>y0-(y0-y1)*n/ceil;
+ const art=[];
+ for(let i=0;i<=4;i++){
+  const v=i*ceil/4, yy=y(v);
+  art.push(svg("path",{d:"M"+x0+" "+yy+"H"+x1,stroke:"#b9c9bd",fill:"none"}));
+  art.push(svg("text",{x:x0-8,y:yy+4,"text-anchor":"end",fill:"#344941","font-size":14,"font-family":"system-ui"},String(v)));
+ }
+ for(const [i,t] of [[0,"Start"],[p.frames.findIndex(f=>f.phase!=="prefix"),"Detour"],[p.frames.length-1,"End"]]){
+  if(i<0)continue;
+  art.push(svg("text",{x:x(i),y:128,"text-anchor":i===0?"start":i===p.frames.length-1?"end":"middle",fill:"#344941","font-size":15,"font-family":"system-ui"},t));
+ }
+ art.push(svg("path",{d:"M"+x(idx)+" "+y1+"V"+(y0+3),stroke:"#73582d","stroke-dasharray":"3 3",fill:"none"}));
+ for(const k of Object.keys(labels)){
+  const color=k==="early"?"#235747":"#8d3927",seq=p.frames.map(f=>f[k].contacts);
+  const path=seq.map((a,i)=>i?"H"+x(i)+"V"+y(a):"M"+x(i)+" "+y(a)).join(" ");
+  art.push(svg("path",{d:path,fill:"none",stroke:color,"stroke-width":3,"stroke-dasharray":k==="late"?"8 5":"","vector-effect":"non-scaling-stroke"}));
+  const i=seq.findIndex(v=>v>0);
+  if(i>=0)art.push(svg("path",{d:"M"+(x(i)-5)+" "+(y(seq[i])-5)+"l10 10m0 -10l-10 10",stroke:color,fill:"none","stroke-width":2}));
+  art.push(svg("circle",{cx:x(idx),cy:y(seq[idx]),r:k==="early"?5:7,fill:k==="early"?color:"none",stroke:color,"stroke-width":2}));
+ }
+ g.replaceChildren(...art);
+ g.setAttribute("aria-label",p.title+". Cumulative blocked movement ticks. Early "+p.early.contact_ticks+", late "+p.late.contact_ticks+".");
+ const f=p.frames[idx];$("native-contact-caption").textContent="At "+niceStage(f.stage).toLowerCase()+": early "+f.early.contacts+" · late "+f.late.contacts+" blocked ticks. Stage spacing is not elapsed time.";
+}
+const deskSession=JSON.parse($("desk-session").textContent);
+let stateTimer=null,localBusy=false;
+const localNames={not_started:"Ready to start",starting:"Starting the pinned recipe",running:"Training",complete:"Run complete",failed:"Run failed; check local logs",stopped:"Run stopped",pending_read:"Updating local run receipt",unverified:"Unverified local run receipt"};
+async function deskApi(path,data){
+ const init={headers:{"X-Switchyard-Session":deskSession.token},cache:"no-store"};
+ if(data!==undefined){init.method="POST";init.headers["Content-Type"]="application/json";init.body=JSON.stringify(data);}
+ const r=await fetch(path,init);if(!r.ok)throw Error(r.status===409?"The runner declined the request. Check readiness and whether a run is already active.":"The local runner did not respond as expected.");
+ return r.json();
+}
+function localStage(kind,status){
+ const n=el("li",undefined,"stage-chip");n.dataset.state=status;
+ n.append(el("span",({pretrain:"01",posttrain:"02",rl:"03"})[kind]),el("strong",stageNames[kind]),el("small",({complete:"Finished",running:"Running",failed:"Failed",stopped:"Stopped"})[status]??"Waiting"));return n;
+}
+async function refreshDesk(){
+ if(!deskSession)return;
+ try{
+   const s=await deskApi("/api/state"),run=s.status==="running", can=preflightData.ready||preflightData.requires_live_guard&&preflightData.checks.every(c=>c.status==="pass"||c.id==="workload_guard"&&c.status==="missing");
+   const msg=(localNames[s.status]??"Unknown state")+(s.stop_pending&&run?" · stop requested":"");
+   if($("desk-live-status").textContent!==msg)$("desk-live-status").textContent=msg;
+   $("desk-launch").disabled=!deskSession.armed||!can||!$("desk-confirm").checked||localBusy||s.status!=="not_started";
+   $("desk-stop").disabled=!run||s.stop_pending||localBusy;
+   if(["complete","failed","stopped"].includes(s.status))$("train-state").textContent=s.status.toUpperCase();
+   else if(run)$("train-state").textContent="RUNNING";
+   const stages=Object.keys(stageNames).map(k=>[k,s.stages.find(x=>x.kind===k)?.status??"waiting"]);
+   const v=$("desk-run-stages");
+   if(v.dataset.fingerprint!==JSON.stringify(stages)){
+     const list=el("ol");list.append(...stages.map(([k,status])=>localStage(k,status)));v.replaceChildren(list);v.dataset.fingerprint=JSON.stringify(stages);
+   }
+ }catch(e){
+   $("desk-live-status").textContent=e.message;$("desk-launch").disabled=true;$("desk-stop").disabled=true;
+ }
+}
+function activateDesk(){
+ if(!deskSession)return;
+ preflightData=verifyPreflight(deskSession.preflight);renderDeskTrain();
+ $("local-control").hidden=false;$("desk-confirm").disabled=!deskSession.armed;
+ $("local-armed-note").textContent=deskSession.armed?"This local session is armed for the pinned recipe shown above.":"Preview only. Restart the desktop command with --arm to allow a reviewed run.";
+ $("train-scope").textContent="This loopback session can run the pinned recipe after your confirmation.";
+ $("train-note").textContent="The runtime rechecks limits and the GPU guard at launch. The browser cannot replace the recipe or its output path.";
+ $("desk-confirm").addEventListener("change",refreshDesk);
+ for(const [id,endpoint,body] of [["desk-launch","/api/launch",{recipe_sha256:deskSession.preflight.recipe_sha256}],["desk-stop","/api/stop",{}]]){
+   $(id).addEventListener("click",async()=>{
+     if(localBusy)return;localBusy=true;$("desk-launch").disabled=true;$("desk-stop").disabled=true;
+     try{await deskApi(endpoint,body);alertStatus(endpoint.endsWith("launch")?"Local run requested. Watch the recorded stages below.":"Stop requested. Waiting for the runner to confirm.");}
+     catch(err){alertStatus(err.message);}
+     finally{localBusy=false;refreshDesk();}
+   });
+ }
+ refreshDesk();stateTimer=setInterval(refreshDesk,950);window.addEventListener("pagehide",()=>clearInterval(stateTimer),{once:true});
+}
+
+try{load(demoBundle);renderDeskReview();renderDeskTrain();showSection();activateDesk();}catch(err){alertStatus("Report could not be loaded: "+err.message);}
 
 for(const [id,which] of [["jump-start","start"],["jump-fork","fork"],["jump-result","end"]]) {
  $(id).addEventListener("click",()=>{
